@@ -77,9 +77,11 @@ public sealed class MastArchiveApiClient : IMastArchiveApiClient
                 .FirstOrDefault(c => c.RightAscension is not null && c.Declination is not null);
 
             if (resolved is not null)
+            {
                 return Result<MastTarget>.Success(
                     MastTarget.Create(resolved.CanonicalName ?? target, resolved.RightAscension!.Value,
                         resolved.Declination!.Value));
+            }
 
             _logger.LogWarning("MAST could not resolve target '{Target}' to sky coordinates", target);
 
@@ -274,7 +276,7 @@ public sealed class MastArchiveApiClient : IMastArchiveApiClient
                 Error.Unexpected("mast.products_unexpected_error", "An unexpected error occurred while retrieving products."));
         }
     }
-    
+
     private async Task<Result<long>> ResolveCaomObsIdAsync(string observationId, CancellationToken cancellationToken)
     {
         var requestPayload = MastMashupRequest.Create(

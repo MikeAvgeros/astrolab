@@ -86,8 +86,11 @@ public static class ImageDownsampler
             {
                 var value = source[rowOffset + sourceX];
 
-                if (!float.IsFinite(value)) continue;
-                
+                if (!float.IsFinite(value))
+                {
+                    continue;
+                }
+
                 sum += value;
 
                 count++;

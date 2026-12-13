@@ -50,7 +50,10 @@ public sealed class EsoArchiveClient : IEsoArchiveClient
 
         var selected = EsoProductSelectionPolicy.SelectBest(productsResult.Value);
 
-        if (selected is not null) return await DownloadAsync(selected, cancellationToken);
+        if (selected is not null)
+        {
+            return await DownloadAsync(selected, cancellationToken);
+        }
 
         _logger.LogWarning("No suitable product found for ESO dataset {DatasetId}", datasetId);
 

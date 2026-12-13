@@ -30,10 +30,13 @@ public static class EsoProductSelectionPolicy
 
             var score = Score(product);
 
-            if (score <= bestScore) continue;
-            
+            if (score <= bestScore)
+            {
+                continue;
+            }
+
             bestScore = score;
-            
+
             best = product;
         }
 

@@ -53,7 +53,10 @@ public sealed class MastArchiveClient : IMastArchiveClient
 
         var selected = MastProductSelectionPolicy.SelectBest(productsResult.Value);
 
-        if (selected is not null) return await DownloadAsync(selected, cancellationToken);
+        if (selected is not null)
+        {
+            return await DownloadAsync(selected, cancellationToken);
+        }
 
         _logger.LogWarning("No suitable FITS product found for MAST observation {ObservationId}", observationId);
 

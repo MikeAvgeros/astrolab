@@ -28,7 +28,7 @@ second mocking or assertion library. Look at a neighbouring test before writing 
   required for a local build. Prefer deterministic fakes and bounded waits to sleeps.
 - **Native-library tests skip dynamically** when CFITSIO cannot be loaded, rather than failing a machine without it.
 - **`WebApplicationFactory<IApiMarker>`, not `Program`**, with `IApiMarker` a marker type in the Api project so
-  `Program` need not be `public partial`. Existing tests still use `Program`: switch when you touch them.
+  `Program` need not be `public partial`. 
 - **Coverage target is 80% line and branch, and nothing enforces it.** Read the coverage report and say which
   figure you read; never claim a gate passed. Exclude untestable startup wiring with `[ExcludeFromCodeCoverage]` on
   the type, never by path glob, so each exclusion is a visible line a reviewer can challenge.

@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Sources;
 using AstroLab.Infrastructure.ImageRendering;
 using AstroLab.Infrastructure.Storage;
@@ -5,15 +6,12 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.Overlay;
 
 /// <summary>Renders a staged image to PNG with detected sources overlaid as markers.</summary>
-public static class OverlayEndpoint
+internal sealed class OverlayEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapOverlayEndpoint()
-        {
-            group.MapGet("/{fileId}/render/overlay", RenderOverlayAsync)
-                .WithSummary("Renders a staged image to PNG with detected sources overlaid.");
-        }
+        app.MapGet("/{fileId}/render/overlay", RenderOverlayAsync)
+            .WithSummary("Renders a staged image to PNG with detected sources overlaid.");
     }
 
     private static async Task<IResult> RenderOverlayAsync(
@@ -52,7 +50,7 @@ public static class OverlayEndpoint
         {
             var overlaid = OverlayRenderer.DrawSourceMarkers(rendered, detectionResult.Value, width, height);
 
-            return Results.File(PngRenderer.Encode(overlaid), "image/png");
+            return TypedResults.File(PngRenderer.Encode(overlaid), "image/png");
         });
     }
 }

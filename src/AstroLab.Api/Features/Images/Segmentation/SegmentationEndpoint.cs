@@ -1,19 +1,17 @@
 using System.Collections.Immutable;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Sources;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Images.Segmentation;
 
 /// <summary>Segments a staged image into per-source pixel regions using a mesh-based 2D background model, deblending regions with multiple significant peaks.</summary>
-public static class SegmentationEndpoint
+internal sealed class SegmentationEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapSegmentationEndpoint()
-        {
-            group.MapGet("/{fileId}/segmentation", SegmentImageAsync)
-                .WithSummary("Segments a staged image into per-source pixel regions using a 2D background model.");
-        }
+        app.MapGet("/{fileId}/segmentation", SegmentImageAsync)
+            .WithSummary("Segments a staged image into per-source pixel regions using a 2D background model.");
     }
 
     private static async Task<IResult> SegmentImageAsync(
@@ -38,7 +36,7 @@ public static class SegmentationEndpoint
 
         var segmentationResult = ImageSegmenter.Segment(dataset.Pixels, width, height, request.ThresholdSigma, request.MinimumArea);
 
-        return segmentationResult.ToApiResult(segments => Results.Ok(SegmentationResponse.Create(
+        return segmentationResult.ToApiResult(segments => TypedResults.Ok(SegmentationResponse.Create(
             fileId,
             [
                 .. segments

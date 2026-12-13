@@ -1,4 +1,5 @@
 using System.Globalization;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Astrometry;
 using AstroLab.Infrastructure.ImageRendering;
 using AstroLab.Infrastructure.Storage;
@@ -6,20 +7,17 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.WcsGrid;
 
 /// <summary>Renders a staged image to PNG with a WCS right-ascension/declination coordinate grid overlaid.</summary>
-public static class WcsGridEndpoint
+internal sealed class WcsGridEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
     private const string PixelScaleXHeader = "X-Pixel-Scale-Arcsec-X";
     private const string PixelScaleYHeader = "X-Pixel-Scale-Arcsec-Y";
     private const string OrientationHeader = "X-Orientation-Degrees";
     private const string IsMirroredHeader = "X-Is-Mirrored";
 
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapWcsGridEndpoint()
-        {
-            group.MapGet("/{fileId}/render/wcs-grid", GetWcsGridAsync)
-                .WithSummary("Renders a staged image to PNG with a WCS right-ascension/declination coordinate grid overlaid.");
-        }
+        app.MapGet("/{fileId}/render/wcs-grid", GetWcsGridAsync)
+            .WithSummary("Renders a staged image to PNG with a WCS right-ascension/declination coordinate grid overlaid.");
     }
 
     private static async Task<IResult> GetWcsGridAsync(
@@ -75,6 +73,6 @@ public static class WcsGridEndpoint
 
         headers[IsMirroredHeader] = wcs.IsMirrored.ToString(CultureInfo.InvariantCulture);
 
-        return Results.File(PngRenderer.Encode(gridded), "image/png");
+        return TypedResults.File(PngRenderer.Encode(gridded), "image/png");
     }
 }

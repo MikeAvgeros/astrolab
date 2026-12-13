@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.ImageRendering;
@@ -6,18 +7,15 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.Composite;
 
 /// <summary>Combines up to three staged images into an RGB colour composite, each channel independently auto-scaled.</summary>
-public static class CompositeEndpoint
+internal sealed class CompositeEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
     private const double LowerPercentile = 1.0;
     private const double UpperPercentile = 99.0;
 
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapCompositeEndpoint()
-        {
-            group.MapPost("/composite", CreateCompositeAsync)
-                .WithSummary("Combines separate red/green/blue staged images into an RGB composite.");
-        }
+        app.MapPost("/composite", CreateCompositeAsync)
+            .WithSummary("Combines separate red/green/blue staged images into an RGB composite.");
     }
 
     private static async Task<IResult> CreateCompositeAsync(CompositeRequest request, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -82,7 +80,7 @@ public static class CompositeEndpoint
 
         var composeResult = ImageCompositor.Compose(redGrayscaleResult.Value, greenGrayscaleResult.Value, blueGrayscaleResult.Value, width, height);
 
-        return composeResult.ToApiResult(rendered => Results.File(PngRenderer.Encode(rendered), "image/png"));
+        return composeResult.ToApiResult(rendered => TypedResults.File(PngRenderer.Encode(rendered), "image/png"));
     }
 
     private static async Task<Result<(float[] Pixels, int Width, int Height)>> LoadChannelAsync(

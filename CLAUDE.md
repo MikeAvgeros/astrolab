@@ -38,7 +38,7 @@ Run the container too when native dependencies or deployment are touched. Compil
 | --- | --- |
 | `src/AstroLab.Core` | Pure scientific logic: `Fits`, `Imaging`, `Photometry`, `Astrometry`, `Spectroscopy`, `TimeSeries`, `Sources`, `Catalogues`, `Result` |
 | `src/AstroLab.Infrastructure` | `Archives` (ESO, MAST), `Catalogues` (VizieR), `Fits` (CFITSIO adapter), `ImageRendering`, `Storage` |
-| `src/AstroLab.Api` | `Program.cs`, the two exception handlers, `Features/` (one folder per feature area, one per endpoint) |
+| `src/AstroLab.Api` | `Program.cs`, `ExceptionHandlers/`, `Extensions/` (CORS, OpenTelemetry), `Features/` (one folder per feature area, one per endpoint) |
 | `src/AstroLab.Tests` | `Core/`, `Infrastructure/`, `Features/`; see `.claude/rules/testing.md` |
 | `web/` | React SPA over the OpenAPI document (Vite proxy locally, nginx in Docker) |
 | `native/<rid>/`, `storage/` | Gitignored CFITSIO binaries and staged FITS files |
@@ -47,8 +47,7 @@ Run the container too when native dependencies or deployment are touched. Compil
 
 - **.NET 10** (`net10.0`), C# 14, SDK-style projects, `.slnx` solution.
 - **Central Package Management.** A `PackageReference` never carries a `Version`; add a `PackageVersion` line to
-  `Directory.Packages.props`. Not yet in place: that file does not exist, so create it for all projects before
-  adding or changing a package. Never leave a package floating as a transitive dependency.
+  `Directory.Packages.props`. Never leave a package floating as a transitive dependency.
 - **Adding or changing a NuGet package.** Look up the latest stable version on nuget.org (or
   `dotnet list package --outdated`); never use a version remembered from training data. Prefer the BCL or an
   existing dependency. Keep third-party types out of public surfaces unless it is an intended boundary. A new
@@ -128,7 +127,7 @@ say so and run the `code-review` skill instead.
 
 Parts of the code predate these rules: primary constructors, `required`/`init` records (many records use a private
 constructor, `{ get; }` and `[JsonConstructor]`), interfaces in their own files, mostly `public` types,
-`WebApplicationFactory<Program>`, CRLF in `.gitattributes`, and style rules the build does not enforce yet
+CRLF in `.gitattributes`, and style rules the build does not enforce yet
 (`EnforceCodeStyleInBuild` is off). Follow the rules in new and edited code and convert an old construct when you
 are already editing its file; never as a sweeping change. Where nearby code differs from a rule, the rule decides.
 

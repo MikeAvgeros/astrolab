@@ -1,19 +1,17 @@
 using System.Collections.Immutable;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Spectroscopy.Continuum;
 
 /// <summary>Fits a continuum model (polynomial, with optional exclusion ranges and sigma-clipping) to a one-dimensional spectrum.</summary>
-public static class ContinuumEndpoint
+internal sealed class ContinuumEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapContinuumEndpoint()
-        {
-            group.MapPost("/{fileId}/continuum", FitContinuumAsync)
-                .WithSummary("Fits a polynomial continuum model to a one-dimensional spectrum without mutating the original spectrum.");
-        }
+        app.MapPost("/{fileId}/continuum", FitContinuumAsync)
+            .WithSummary("Fits a polynomial continuum model to a one-dimensional spectrum without mutating the original spectrum.");
     }
 
     private static async Task<IResult> FitContinuumAsync(string fileId, ContinuumRequest request, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -55,7 +53,7 @@ public static class ContinuumEndpoint
         var fitResult = ContinuumFitter.Fit(
             wavelengths, spectrum, request.PolynomialDegree, excludedRanges, request.SigmaClipThreshold, request.SigmaClipIterations);
 
-        return fitResult.ToApiResult(fit => Results.Ok(ContinuumResponse.Create(
+        return fitResult.ToApiResult(fit => TypedResults.Ok(ContinuumResponse.Create(
             fileId, [.. wavelengths], [.. spectrum], [.. fit.Continuum], [.. fit.Coefficients])));
     }
 }

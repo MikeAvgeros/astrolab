@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Photometry;
 using AstroLab.Infrastructure.Storage;
@@ -5,15 +6,12 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.Uncertainty;
 
 /// <summary>Estimates propagated flux uncertainty for an aperture photometry measurement, using the CCD equation when a detector gain is available.</summary>
-public static class UncertaintyEndpoint
+internal sealed class UncertaintyEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapUncertaintyEndpoint()
-        {
-            group.MapPost("/{fileId}/photometry/uncertainty", EstimateUncertaintyAsync)
-                .WithSummary("Estimates the propagated flux uncertainty of an aperture measurement (source shot noise, sky-background noise, and read noise when available).");
-        }
+        app.MapPost("/{fileId}/photometry/uncertainty", EstimateUncertaintyAsync)
+            .WithSummary("Estimates the propagated flux uncertainty of an aperture measurement (source shot noise, sky-background noise, and read noise when available).");
     }
 
     private static async Task<IResult> EstimateUncertaintyAsync(
@@ -58,6 +56,6 @@ public static class UncertaintyEndpoint
             measurement, skySigma, gain, request.ReadNoiseElectrons);
 
         return uncertaintyResult.ToApiResult(fluxUncertainty =>
-            Results.Ok(UncertaintyResponse.Create(fileId, measurement.NetFlux, fluxUncertainty, gain)));
+            TypedResults.Ok(UncertaintyResponse.Create(fileId, measurement.NetFlux, fluxUncertainty, gain)));
     }
 }

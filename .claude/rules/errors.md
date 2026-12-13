@@ -21,8 +21,8 @@ paths:
   result or an unverified request.
 - **Error contract:** RFC 7807 `application/problem+json` for every failure the API produces:
   `AddProblemDetails` + `RequestValidationExceptionHandler` + `GlobalExceptionHandler` + `UseStatusCodePages`.
-  `AddProblemDetails` alone leaves a routing 404 with an empty body. `UseStatusCodePages` is not wired in
-  `Program.cs` yet.
+  `AddProblemDetails` alone leaves a routing 404 with an empty body. `UseStatusCodePages` is wired in
+  `Program.cs`, and every problem document carries a `traceId` extension.
 - **`Program.cs`** sets `RouteHandlerOptions.ThrowOnBadRequest = true` so missing or invalid parameters behave the
   same in every hosting environment. `RequestValidationExceptionHandler` maps request-bound argument exceptions
   and `BadHttpRequestException` to 400.

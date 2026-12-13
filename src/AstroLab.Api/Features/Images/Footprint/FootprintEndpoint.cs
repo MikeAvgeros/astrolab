@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Storage;
@@ -6,15 +7,12 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.Footprint;
 
 /// <summary>Reports the sky footprint (corner RA/Dec) of a staged image, derived from its WCS and pixel dimensions.</summary>
-public static class FootprintEndpoint
+internal sealed class FootprintEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapFootprintEndpoint()
-        {
-            group.MapGet("/{fileId}/astrometry/footprint", GetFootprintAsync)
-                .WithSummary("Reports the sky footprint (corner RA/Dec) of a staged image.");
-        }
+        app.MapGet("/{fileId}/astrometry/footprint", GetFootprintAsync)
+            .WithSummary("Reports the sky footprint (corner RA/Dec) of a staged image.");
     }
 
     private static async Task<IResult> GetFootprintAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -39,7 +37,7 @@ public static class FootprintEndpoint
 
         var cornersResult = ResolveCorners(wcsResult.Value, width, height);
 
-        return cornersResult.ToApiResult(corners => Results.Ok(ImageFootprintResponse.Create(fileId, corners)));
+        return cornersResult.ToApiResult(corners => TypedResults.Ok(ImageFootprintResponse.Create(fileId, corners)));
     }
 
     private static Result<ImmutableList<WorldPointDto>> ResolveCorners(Wcs wcs, int width, int height)

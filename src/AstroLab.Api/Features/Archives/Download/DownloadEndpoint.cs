@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Archives;
 using AstroLab.Infrastructure.Storage;
@@ -8,15 +9,12 @@ namespace AstroLab.Api.Features.Archives.Download;
 /// Downloads a dataset from an upstream archive (ESO or MAST), stages it to local storage, and
 /// discards it if the archive returned something that is not a conforming FITS file.
 /// </summary>
-public static class DownloadEndpoint
+internal sealed class DownloadEndpoint : IApiEndpoint<MapArchivesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapDownloadEndpoint()
-        {
-            group.MapPost("/download", DownloadAsync)
-                .WithSummary("Downloads a dataset from an upstream archive and stages it to local storage, rejecting non-FITS content.");
-        }
+        app.MapPost("/download", DownloadAsync)
+            .WithSummary("Downloads a dataset from an upstream archive and stages it to local storage, rejecting non-FITS content.");
     }
 
     private static async Task<IResult> DownloadAsync(
@@ -61,7 +59,7 @@ public static class DownloadEndpoint
                 .ToProblem();
         }
 
-        return Results.Created(
+        return TypedResults.Created(
             $"/api/fits/{fileId}/header", DownloadResponse.Create(fileId, request.Archive.Value, writeResult.Value.SizeBytes));
     }
 }

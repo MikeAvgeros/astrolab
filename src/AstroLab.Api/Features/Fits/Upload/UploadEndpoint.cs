@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Infrastructure.Storage;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Options;
@@ -8,16 +9,13 @@ namespace AstroLab.Api.Features.Fits.Upload;
 /// Streams a raw FITS file upload directly to local staging storage, then validates the staged
 /// file's header structure and discards it if it is not a conforming FITS file.
 /// </summary>
-public static class UploadEndpoint
+internal sealed class UploadEndpoint : IApiEndpoint<MapFitsEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapUploadEndpoint()
-        {
-            group.MapPost("/upload", UploadAsync)
-                .WithSummary("Streams a raw FITS file body to local staging storage, rejecting files that are not valid FITS.")
-                .DisableAntiforgery();
-        }
+        app.MapPost("/upload", UploadAsync)
+            .WithSummary("Streams a raw FITS file body to local staging storage, rejecting files that are not valid FITS.")
+            .DisableAntiforgery();
     }
 
     private static async Task<IResult> UploadAsync(
@@ -50,7 +48,7 @@ public static class UploadEndpoint
             return validationResult.Error.ToProblem();
         }
 
-        return Results.Created(
+        return TypedResults.Created(
             $"/api/fits/{fileId}/header", FitsUploadResponse.Create(fileId, writeResult.Value.SizeBytes));
     }
 }

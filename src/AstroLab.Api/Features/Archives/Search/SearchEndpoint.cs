@@ -1,17 +1,15 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Infrastructure.Archives;
 
 namespace AstroLab.Api.Features.Archives.Search;
 
 /// <summary>Searches an upstream archive's (ESO or MAST) observation catalogue.</summary>
-public static class SearchEndpoint
+internal sealed class SearchEndpoint : IApiEndpoint<MapArchivesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapSearchEndpoint()
-        {
-            group.MapGet("/search", SearchAsync)
-                .WithSummary("Searches an upstream archive's observation catalogue.");
-        }
+        app.MapGet("/search", SearchAsync)
+            .WithSummary("Searches an upstream archive's observation catalogue.");
     }
 
     private static async Task<IResult> SearchAsync(
@@ -36,6 +34,6 @@ public static class SearchEndpoint
 
         var result = await client.SearchAsync(query, cancellationToken);
 
-        return result.ToApiResult(observations => Results.Ok(ObservationSearchResponse.Create(observations)));
+        return result.ToApiResult(observations => TypedResults.Ok(ObservationSearchResponse.Create(observations)));
     }
 }

@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Photometry;
 using AstroLab.Core.Result;
@@ -14,15 +15,12 @@ namespace AstroLab.Api.Features.Measurements.StellarColour;
 /// instrumental magnitudes share the same zero point, so the colour index (primary minus comparison magnitude)
 /// is meaningful even though neither magnitude is independently calibrated.
 /// </summary>
-public static class StellarColourEndpoint
+internal sealed class StellarColourEndpoint : IApiEndpoint<MapMeasurementsEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapStellarColourEndpoint()
-        {
-            group.MapPost("/{fileId}/stellar-colour", MeasureStellarColourAsync)
-                .WithSummary("Measures a star's brightness and colour index across two staged images in different bands.");
-        }
+        app.MapPost("/{fileId}/stellar-colour", MeasureStellarColourAsync)
+            .WithSummary("Measures a star's brightness and colour index across two staged images in different bands.");
     }
 
     private static async Task<IResult> MeasureStellarColourAsync(
@@ -69,7 +67,7 @@ public static class StellarColourEndpoint
         var (colourIndex, colourIndexUncertainty) = InstrumentalPhotometry.ComputeDifferentialMagnitude(
             primaryMagnitude, primaryMagnitudeUncertainty, secondaryMagnitude, secondaryMagnitudeUncertainty);
 
-        return Results.Ok(StellarColourResponse.Create(
+        return TypedResults.Ok(StellarColourResponse.Create(
             fileId, request.ComparisonFileId,
             primaryMagnitude, primaryMagnitudeUncertainty,
             secondaryMagnitude, secondaryMagnitudeUncertainty,

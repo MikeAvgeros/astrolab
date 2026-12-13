@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Storage;
@@ -5,15 +6,12 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.Compare;
 
 /// <summary>Compares and differences two staged, equally-sized images, e.g. to flag transient or variable sources.</summary>
-public static class CompareEndpoint
+internal sealed class CompareEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapCompareEndpoint()
-        {
-            group.MapPost("/compare", CompareImagesAsync)
-                .WithSummary("Compares and differences two staged images.");
-        }
+        app.MapPost("/compare", CompareImagesAsync)
+            .WithSummary("Compares and differences two staged images.");
     }
 
     private static async Task<IResult> CompareImagesAsync(ImageCompareRequest request, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -52,7 +50,7 @@ public static class CompareEndpoint
 
         var differenceResult = ImageComparer.Compare(file.Pixels, comparison.Pixels, width, height);
 
-        return differenceResult.ToApiResult(difference => Results.Ok(ImageCompareResponse.Create(
+        return differenceResult.ToApiResult(difference => TypedResults.Ok(ImageCompareResponse.Create(
             request.FileId, request.ComparisonFileId, difference.MeanDifference, difference.StandardDeviationDifference, difference.MaxAbsoluteDifference)));
     }
 }

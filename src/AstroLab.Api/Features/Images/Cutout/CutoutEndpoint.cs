@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Fits;
 using AstroLab.Core.Imaging;
@@ -8,15 +9,12 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.Cutout;
 
 /// <summary>Extracts a rectangular (pixel-space or WCS-based sky-region) cutout from a staged image and renders it as a PNG.</summary>
-public static class CutoutEndpoint
+internal sealed class CutoutEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapCutoutEndpoint()
-        {
-            group.MapGet("/{fileId}/cutout", GetCutoutAsync)
-                .WithSummary("Extracts a rectangular pixel region, or a WCS-based sky region, from a staged image and renders it as a PNG.");
-        }
+        app.MapGet("/{fileId}/cutout", GetCutoutAsync)
+            .WithSummary("Extracts a rectangular pixel region, or a WCS-based sky region, from a staged image and renders it as a PNG.");
     }
 
     private static async Task<IResult> GetCutoutAsync(
@@ -64,7 +62,7 @@ public static class CutoutEndpoint
 
         var pngResult = FitsImageRenderer.RenderToPng(cutoutPixels, cutoutWidth, cutoutHeight, RenderOptions.Create());
 
-        return pngResult.ToApiResult(png => Results.File(png, "image/png"));
+        return pngResult.ToApiResult(png => TypedResults.File(png, "image/png"));
     }
 
     private static Result<(int X, int Y, int Width, int Height)> ResolvePixelRegion(CutoutRequest request, int imageWidth, int imageHeight)

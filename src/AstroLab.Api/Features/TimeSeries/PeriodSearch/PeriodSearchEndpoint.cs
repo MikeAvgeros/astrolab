@@ -1,18 +1,16 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.TimeSeries;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.TimeSeries.PeriodSearch;
 
 /// <summary>Searches a detrended light curve for periodic signals using a Lomb-Scargle periodogram.</summary>
-public static class PeriodSearchEndpoint
+internal sealed class PeriodSearchEndpoint : IApiEndpoint<MapTimeSeriesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapPeriodSearchEndpoint()
-        {
-            group.MapGet("/{fileId}/period-search", SearchForPeriodAsync)
-                .WithSummary("Searches a light curve for periodic signals using a Lomb-Scargle periodogram.");
-        }
+        app.MapGet("/{fileId}/period-search", SearchForPeriodAsync)
+            .WithSummary("Searches a light curve for periodic signals using a Lomb-Scargle periodogram.");
     }
 
     private static async Task<IResult> SearchForPeriodAsync(
@@ -38,7 +36,7 @@ public static class PeriodSearchEndpoint
 
         var searchResult = LombScarglePeriodogram.SearchFull(data.Time, detrendResult.Value, request.MinPeriod, request.MaxPeriod);
 
-        return searchResult.ToApiResult(search => Results.Ok(PeriodSearchResponse.Create(
+        return searchResult.ToApiResult(search => TypedResults.Ok(PeriodSearchResponse.Create(
             fileId, search.BestPeriod, search.Power, [.. search.Periods], [.. search.Powers], search.FalseAlarmProbability)));
     }
 }

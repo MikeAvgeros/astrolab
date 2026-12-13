@@ -1,18 +1,16 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Images.Histogram;
 
 /// <summary>Computes a pixel-value histogram for the first image-bearing HDU of a staged FITS file, suitable for client-side rendering.</summary>
-public static class HistogramEndpoint
+internal sealed class HistogramEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapHistogramEndpoint()
-        {
-            group.MapGet("/{fileId}/histogram", GetHistogramAsync)
-                .WithSummary("Computes a pixel-value histogram for the first image-bearing HDU.");
-        }
+        app.MapGet("/{fileId}/histogram", GetHistogramAsync)
+            .WithSummary("Computes a pixel-value histogram for the first image-bearing HDU.");
     }
 
     private static async Task<IResult> GetHistogramAsync(
@@ -43,6 +41,6 @@ public static class HistogramEndpoint
 
         var histogramResult = ImageStatistics.ComputeHistogram(pixels, statsResult.Value, request.BinCount);
 
-        return histogramResult.ToApiResult(histogram => Results.Ok(ImageHistogramResponse.Create(fileId, histogram)));
+        return histogramResult.ToApiResult(histogram => TypedResults.Ok(ImageHistogramResponse.Create(fileId, histogram)));
     }
 }

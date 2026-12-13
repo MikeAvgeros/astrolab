@@ -1,18 +1,16 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.TimeSeries;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.TimeSeries.Variability;
 
 /// <summary>Calculates variability statistics (mean, median, standard deviation, amplitude, RMS, MAD) for a staged light curve.</summary>
-public static class VariabilityEndpoint
+internal sealed class VariabilityEndpoint : IApiEndpoint<MapTimeSeriesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapVariabilityEndpoint()
-        {
-            group.MapGet("/{fileId}/variability", GetVariabilityAsync)
-                .WithSummary("Reports time-series variability statistics for a staged light curve.");
-        }
+        app.MapGet("/{fileId}/variability", GetVariabilityAsync)
+            .WithSummary("Reports time-series variability statistics for a staged light curve.");
     }
 
     private static async Task<IResult> GetVariabilityAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -28,7 +26,7 @@ public static class VariabilityEndpoint
 
         var analyzeResult = LightCurveVariabilityAnalyzer.Analyze(data.Flux);
 
-        return analyzeResult.ToApiResult(stats => Results.Ok(VariabilityResponse.Create(
+        return analyzeResult.ToApiResult(stats => TypedResults.Ok(VariabilityResponse.Create(
             fileId, stats.Mean, stats.Median, stats.StandardDeviation, stats.Amplitude, stats.Rms, stats.MedianAbsoluteDeviation)));
     }
 }

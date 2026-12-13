@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Catalogues;
 using AstroLab.Core.Result;
@@ -14,20 +15,17 @@ namespace AstroLab.Api.Features.Catalogues.CrossMatch;
 /// catalogue over the sky field the detected sources span, then pairs each source with its
 /// nearest catalogue candidate within the requested radius.
 /// </summary>
-public static class CrossMatchEndpoint
+internal sealed class CrossMatchEndpoint : IApiEndpoint<MapCataloguesEndpoints>
 {
     /// <summary>Per-catalogue candidate cap for the single field-covering cone search backing a cross-match request.</summary>
     private const int CandidateSearchMaxResults = 2000;
 
     private const int PerSourceSearchMaxResults = 50;
 
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapCrossMatchEndpoint()
-        {
-            group.MapPost("/cross-match", CrossMatchSourcesAsync)
-                .WithSummary("Cross-matches detected sources in a staged image against one or more external catalogues.");
-        }
+        app.MapPost("/cross-match", CrossMatchSourcesAsync)
+            .WithSummary("Cross-matches detected sources in a staged image against one or more external catalogues.");
     }
 
     private static async Task<IResult> CrossMatchSourcesAsync(
@@ -74,7 +72,7 @@ public static class CrossMatchEndpoint
 
         if (sourcePositions.Count == 0)
         {
-            return Results.Ok(CrossMatchResponse.Create(request.FileId, []));
+            return TypedResults.Ok(CrossMatchResponse.Create(request.FileId, []));
         }
 
         var fieldResult = ComputeSearchField(sourcePositions, request.RadiusArcsec);
@@ -94,7 +92,7 @@ public static class CrossMatchEndpoint
 
         var matchResult = CatalogueCrossMatcher.Match(sourcePositions, candidatesResult.Value, request.RadiusArcsec);
 
-        return matchResult.ToApiResult(matches => Results.Ok(CrossMatchResponse.Create(request.FileId, matches)));
+        return matchResult.ToApiResult(matches => TypedResults.Ok(CrossMatchResponse.Create(request.FileId, matches)));
     }
 
     private static Result<ImmutableList<(int SourceId, double RightAscension, double Declination)>> ResolveSourcePositions(

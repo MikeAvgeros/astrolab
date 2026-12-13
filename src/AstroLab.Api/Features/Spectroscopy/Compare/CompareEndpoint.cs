@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Fits;
 using AstroLab.Core.Result;
 using AstroLab.Core.Spectroscopy;
@@ -10,15 +11,12 @@ namespace AstroLab.Api.Features.Spectroscopy.Compare;
 /// flux ratio and RMS flux difference, and their cross-correlation peak and velocity shift (derived
 /// from the primary file's linear dispersion WCS on its DISPAXIS axis, if present).
 /// </summary>
-public static class CompareEndpoint
+internal sealed class CompareEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapCompareEndpoint()
-        {
-            group.MapPost("/{fileId}/compare", CompareSpectraAsync)
-                .WithSummary("Compares two staged spectra via cross-correlation, flux ratio, and flux difference.");
-        }
+        app.MapPost("/{fileId}/compare", CompareSpectraAsync)
+            .WithSummary("Compares two staged spectra via cross-correlation, flux ratio, and flux difference.");
     }
 
     private static async Task<IResult> CompareSpectraAsync(
@@ -85,7 +83,7 @@ public static class CompareEndpoint
 
         var compare = compareResult.Value;
 
-        return Results.Ok(SpectrumCompareResponse.Create(
+        return TypedResults.Ok(SpectrumCompareResponse.Create(
             fileId,
             request.ComparisonFileId,
             correlateResult.Value.PeakCorrelation,

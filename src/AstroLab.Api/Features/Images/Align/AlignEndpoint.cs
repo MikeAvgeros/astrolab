@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Result;
 using AstroLab.Core.Sources;
@@ -10,15 +11,12 @@ namespace AstroLab.Api.Features.Images.Align;
 /// image onto a reference staged image's pixel grid, using each image's WCS solution when both are
 /// available, otherwise falling back to matching their detected source centroids.
 /// </summary>
-public static class AlignEndpoint
+internal sealed class AlignEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapAlignEndpoint()
-        {
-            group.MapPost("/align", AlignImagesAsync)
-                .WithSummary("Computes the geometric transform to register one staged image onto another's pixel grid.");
-        }
+        app.MapPost("/align", AlignImagesAsync)
+            .WithSummary("Computes the geometric transform to register one staged image onto another's pixel grid.");
     }
 
     private static async Task<IResult> AlignImagesAsync(ImageAlignRequest request, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -45,7 +43,7 @@ public static class AlignEndpoint
 
         var transformResult = ComputeTransform(target, reference);
 
-        return transformResult.ToApiResult(transform => Results.Ok(ImageAlignResponse.Create(
+        return transformResult.ToApiResult(transform => TypedResults.Ok(ImageAlignResponse.Create(
             request.FileId, request.ReferenceFileId, transform.OffsetX, transform.OffsetY, transform.RotationDegrees, transform.Scale)));
     }
 

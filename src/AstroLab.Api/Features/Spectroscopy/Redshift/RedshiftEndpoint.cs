@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Result;
 using AstroLab.Core.Spectroscopy;
 
@@ -8,16 +9,13 @@ namespace AstroLab.Api.Features.Spectroscopy.Redshift;
 /// full observed spectrum and rest-frame template are supplied) by cross-correlating the template
 /// against the observed spectrum over a trial redshift range.
 /// </summary>
-public static class RedshiftEndpoint
+internal sealed class RedshiftEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapRedshiftEndpoint()
-        {
-            group.MapPost("/{fileId}/redshift", EstimateRedshift)
-                .WithSummary(
-                    "Estimates redshift from observed-vs-rest line wavelengths, or by cross-correlating an observed spectrum against a rest-frame template.");
-        }
+        app.MapPost("/{fileId}/redshift", EstimateRedshift)
+            .WithSummary(
+                "Estimates redshift from observed-vs-rest line wavelengths, or by cross-correlating an observed spectrum against a rest-frame template.");
     }
 
     private static IResult EstimateRedshift(string fileId, RedshiftEstimationRequest request)
@@ -38,7 +36,7 @@ public static class RedshiftEndpoint
         var estimateResult = RedshiftEstimator.Estimate([.. request.ObservedWavelengths], [.. request.RestWavelengths]);
 
         return estimateResult.ToApiResult(estimate =>
-            Results.Ok(RedshiftEstimationResponse.Create(fileId, estimate.Redshift, estimate.Uncertainty, "line_pairs")));
+            TypedResults.Ok(RedshiftEstimationResponse.Create(fileId, estimate.Redshift, estimate.Uncertainty, "line_pairs")));
     }
 
     private static IResult EstimateByCrossCorrelation(string fileId, RedshiftEstimationRequest request)
@@ -59,6 +57,6 @@ public static class RedshiftEndpoint
             maxRedshift);
 
         return correlateResult.ToApiResult(correlate =>
-            Results.Ok(RedshiftEstimationResponse.Create(fileId, correlate.Redshift, correlate.RedshiftUncertainty, "cross_correlation")));
+            TypedResults.Ok(RedshiftEstimationResponse.Create(fileId, correlate.Redshift, correlate.RedshiftUncertainty, "cross_correlation")));
     }
 }

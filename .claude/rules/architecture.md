@@ -28,6 +28,11 @@ boundary needs a real separation of responsibility, deployment, dependency or ow
   request and response records, mapping and result mapping. Namespace `AstroLab.Api.Features.{Feature}.{Leaf}`.
 - **Request flow:** receive and validate HTTP input, resolve Infrastructure resources, invoke Core, map
   `Result<T>` to the response. Endpoints stay orchestration code.
+- **Registration is by convention.** A leaf's endpoint is an `internal sealed` class implementing
+  `IApiEndpoint<MapXEndpoints>` (`MapEndpoint(IEndpointRouteBuilder app)`), where `MapXEndpoints` is the feature's
+  `IApiEndpointGroup` (route prefix and tags, in `Features/<Feature>/Map<Feature>Endpoints.cs`). `MapApiEndpoints()`
+  finds and maps them all, so a new endpoint needs no registration in `Program.cs`.
+- **Return `TypedResults`, never `Results`.**
 - **Every HTTP response is an API DTO record.** Never return a Core or Infrastructure model. Shared boundary
   enums are fine when they are API discriminators rather than domain models.
 - **Validation:** external input (HTTP, uploads, archive responses) is validated before use. A domain type

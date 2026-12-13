@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.IO.Pipelines;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Storage;
@@ -10,17 +11,14 @@ namespace AstroLab.Api.Features.Images.Stack;
 /// Combines multiple staged images of the same field into a single stacked image via mean,
 /// median, sum, or sigma-clipped combination, staging the composite as a new derived file.
 /// </summary>
-public static class StackEndpoint
+internal sealed class StackEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
     private const long MaxStackedPixelSamples = 512L * 1024 * 1024;
 
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapStackEndpoint()
-        {
-            group.MapPost("/stack", StackImagesAsync)
-                .WithSummary("Combines multiple staged images into a single stacked image.");
-        }
+        app.MapPost("/stack", StackImagesAsync)
+            .WithSummary("Combines multiple staged images into a single stacked image.");
     }
 
     private static async Task<IResult> StackImagesAsync(
@@ -50,7 +48,7 @@ public static class StackEndpoint
 
         var writeResult = await fileStore.WriteAsync(resultFileId, PipeReader.Create(new MemoryStream(fitsBytes)), cancellationToken);
 
-        return writeResult.ToApiResult(_ => Results.Ok(ImageStackResponse.Create(request.FileIds, request.Method, resultFileId)));
+        return writeResult.ToApiResult(_ => TypedResults.Ok(ImageStackResponse.Create(request.FileIds, request.Method, resultFileId)));
     }
 
     private static async Task<Result<(List<ReadOnlyMemory<float>> Frames, int Width, int Height)>> LoadFramesAsync(

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Storage;
@@ -6,43 +7,40 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.Astrometry;
 
 /// <summary>Converts between pixel and celestial (RA/Dec) coordinates via a staged image's FITS WCS, and reports the WCS solution, pixel scale, orientation, and validation diagnostics.</summary>
-public static class AstrometryEndpoint
+internal sealed class AstrometryEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapAstrometryEndpoint()
-        {
-            group.MapGet("/{fileId}/astrometry/wcs", GetWcsAsync)
-                .WithSummary("Reports the WCS solution (coordinate system, projection, reference pixel/coordinates, pixel scale, rotation) for a staged image.");
+        app.MapGet("/{fileId}/astrometry/wcs", GetWcsAsync)
+            .WithSummary("Reports the WCS solution (coordinate system, projection, reference pixel/coordinates, pixel scale, rotation) for a staged image.");
 
-            group.MapGet("/{fileId}/astrometry/pixel-to-world", ConvertPixelToWorldAsync)
-                .WithSummary("Converts a pixel position to world (RA/Dec) coordinates via the image's WCS.");
+        app.MapGet("/{fileId}/astrometry/pixel-to-world", ConvertPixelToWorldAsync)
+            .WithSummary("Converts a pixel position to world (RA/Dec) coordinates via the image's WCS.");
 
-            group.MapGet("/{fileId}/astrometry/world-to-pixel", ConvertWorldToPixelAsync)
-                .WithSummary("Converts world (RA/Dec) coordinates to a pixel position via the image's WCS.");
+        app.MapGet("/{fileId}/astrometry/world-to-pixel", ConvertWorldToPixelAsync)
+            .WithSummary("Converts world (RA/Dec) coordinates to a pixel position via the image's WCS.");
 
-            group.MapGet("/{fileId}/astrometry/pixel-scale", GetPixelScaleAsync)
-                .WithSummary("Reports the angular pixel scale (arcsec/pixel and degrees/pixel, per axis) derived from the image's WCS.");
+        app.MapGet("/{fileId}/astrometry/pixel-scale", GetPixelScaleAsync)
+            .WithSummary("Reports the angular pixel scale (arcsec/pixel and degrees/pixel, per axis) derived from the image's WCS.");
 
-            group.MapGet("/{fileId}/astrometry/orientation", GetOrientationAsync)
-                .WithSummary("Reports the image's position angle relative to celestial north, and whether it is mirrored, derived from the image's WCS.");
+        app.MapGet("/{fileId}/astrometry/orientation", GetOrientationAsync)
+            .WithSummary("Reports the image's position angle relative to celestial north, and whether it is mirrored, derived from the image's WCS.");
 
-            group.MapPost("/{fileId}/astrometry/pixel-to-world", ConvertPixelToWorldBatchAsync)
-                .WithSummary("Converts multiple pixel positions to world (RA/Dec) coordinates in one request.");
+        app.MapPost("/{fileId}/astrometry/pixel-to-world", ConvertPixelToWorldBatchAsync)
+            .WithSummary("Converts multiple pixel positions to world (RA/Dec) coordinates in one request.");
 
-            group.MapPost("/{fileId}/astrometry/world-to-pixel", ConvertWorldToPixelBatchAsync)
-                .WithSummary("Converts multiple world (RA/Dec) coordinates to pixel positions in one request.");
+        app.MapPost("/{fileId}/astrometry/world-to-pixel", ConvertWorldToPixelBatchAsync)
+            .WithSummary("Converts multiple world (RA/Dec) coordinates to pixel positions in one request.");
 
-            group.MapGet("/{fileId}/astrometry/validate", ValidateWcsAsync)
-                .WithSummary("Validates the image's WCS solution: invertibility, axis orthogonality, pixel-scale symmetry, and pixel-to-world-to-pixel round-trip consistency.");
-        }
+        app.MapGet("/{fileId}/astrometry/validate", ValidateWcsAsync)
+            .WithSummary("Validates the image's WCS solution: invertibility, axis orthogonality, pixel-scale symmetry, and pixel-to-world-to-pixel round-trip consistency.");
     }
 
     private static async Task<IResult> GetWcsAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
     {
         var wcsResult = await LoadWcsAsync(fileId, datasetReader, cancellationToken);
 
-        return wcsResult.ToApiResult(wcs => Results.Ok(WcsMetadataResponse.Create(fileId, wcs)));
+        return wcsResult.ToApiResult(wcs => TypedResults.Ok(WcsMetadataResponse.Create(fileId, wcs)));
     }
 
     private static async Task<IResult> ConvertPixelToWorldAsync(
@@ -59,7 +57,7 @@ public static class AstrometryEndpoint
 
         var worldResult = wcsResult.Value.PixelToWorld(request.PixelX, request.PixelY);
 
-        return worldResult.ToApiResult(world => Results.Ok(WorldCoordinateResponse.Create(fileId, world.RightAscension, world.Declination)));
+        return worldResult.ToApiResult(world => TypedResults.Ok(WorldCoordinateResponse.Create(fileId, world.RightAscension, world.Declination)));
     }
 
     private static async Task<IResult> ConvertWorldToPixelAsync(
@@ -76,21 +74,21 @@ public static class AstrometryEndpoint
 
         var pixelResult = wcsResult.Value.WorldToPixel(request.RightAscension, request.Declination);
 
-        return pixelResult.ToApiResult(pixel => Results.Ok(PixelCoordinateResponse.Create(fileId, pixel.PixelX, pixel.PixelY)));
+        return pixelResult.ToApiResult(pixel => TypedResults.Ok(PixelCoordinateResponse.Create(fileId, pixel.PixelX, pixel.PixelY)));
     }
 
     private static async Task<IResult> GetPixelScaleAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
     {
         var wcsResult = await LoadWcsAsync(fileId, datasetReader, cancellationToken);
 
-        return wcsResult.ToApiResult(wcs => Results.Ok(PixelScaleResponse.Create(fileId, wcs)));
+        return wcsResult.ToApiResult(wcs => TypedResults.Ok(PixelScaleResponse.Create(fileId, wcs)));
     }
 
     private static async Task<IResult> GetOrientationAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
     {
         var wcsResult = await LoadWcsAsync(fileId, datasetReader, cancellationToken);
 
-        return wcsResult.ToApiResult(wcs => Results.Ok(OrientationResponse.Create(fileId, wcs)));
+        return wcsResult.ToApiResult(wcs => TypedResults.Ok(OrientationResponse.Create(fileId, wcs)));
     }
 
     private static async Task<IResult> ConvertPixelToWorldBatchAsync(
@@ -121,7 +119,7 @@ public static class AstrometryEndpoint
             pairs.Add(PixelWorldPairDto.Create(point.PixelX, point.PixelY, worldResult.Value.RightAscension, worldResult.Value.Declination));
         }
 
-        return Results.Ok(PixelToWorldBatchResponse.Create(fileId, pairs.ToImmutable()));
+        return TypedResults.Ok(PixelToWorldBatchResponse.Create(fileId, pairs.ToImmutable()));
     }
 
     private static async Task<IResult> ConvertWorldToPixelBatchAsync(
@@ -152,7 +150,7 @@ public static class AstrometryEndpoint
             pairs.Add(WorldPixelPairDto.Create(point.RightAscension, point.Declination, pixelResult.Value.PixelX, pixelResult.Value.PixelY));
         }
 
-        return Results.Ok(WorldToPixelBatchResponse.Create(fileId, pairs.ToImmutable()));
+        return TypedResults.Ok(WorldToPixelBatchResponse.Create(fileId, pairs.ToImmutable()));
     }
 
     private static async Task<IResult> ValidateWcsAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -177,7 +175,7 @@ public static class AstrometryEndpoint
 
         var reportResult = WcsValidator.Validate(wcsResult.Value, width, height);
 
-        return reportResult.ToApiResult(report => Results.Ok(WcsValidationResponse.Create(fileId, report)));
+        return reportResult.ToApiResult(report => TypedResults.Ok(WcsValidationResponse.Create(fileId, report)));
     }
 
     private static async Task<Result<Wcs>> LoadWcsAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)

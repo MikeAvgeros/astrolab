@@ -1,18 +1,16 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Sources;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Images.SourceCharacterization;
 
 /// <summary>Measures the size, shape, and ellipticity of every source detected in a staged image via weighted second-moment analysis.</summary>
-public static class SourceCharacterizationEndpoint
+internal sealed class SourceCharacterizationEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapSourceCharacterizationEndpoint()
-        {
-            group.MapGet("/{fileId}/sources/characterization", CharacterizeSourcesAsync)
-                .WithSummary("Measures the size, shape, and ellipticity of every detected source in a staged image.");
-        }
+        app.MapGet("/{fileId}/sources/characterization", CharacterizeSourcesAsync)
+            .WithSummary("Measures the size, shape, and ellipticity of every detected source in a staged image.");
     }
 
     private static async Task<IResult> CharacterizeSourcesAsync(
@@ -39,7 +37,7 @@ public static class SourceCharacterizationEndpoint
         var shapesResult = SourceShapeAnalyzer.Analyze(
             dataset.Pixels, width, height, request.ThresholdSigma, request.MinimumArea, request.MaxSources);
 
-        return shapesResult.ToApiResult(shapes => Results.Ok(SourceCharacterizationResponse.Create(
+        return shapesResult.ToApiResult(shapes => TypedResults.Ok(SourceCharacterizationResponse.Create(
             fileId,
             [
                 .. shapes

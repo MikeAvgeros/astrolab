@@ -15,7 +15,7 @@ The stance (no own auth, identity, secrets) is in `security.md`.
   archive's own documented product responses (`archives.md`).
 - **Information leakage:** `problem+json` carries fixed text, never exception messages, stack traces, request
   values or native (CFITSIO) error text.
-- **CORS** is not configured: the web UI is same-origin through the Vite proxy or nginx. Adding it is a decision.
+- **CORS** is configured from the `Cors:AllowedOrigins` setting (comma-separated; `*` or empty allows any origin). The default lists only the local web UI origins. The web UI itself is same-origin through the Vite proxy or nginx.
 - **Header-derived sizes** (FITS) are untrusted: validate and bound them before any I/O (`fits-and-native.md`).
 
 ## Logging

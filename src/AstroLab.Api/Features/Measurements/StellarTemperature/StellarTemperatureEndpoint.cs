@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Photometry;
 
 namespace AstroLab.Api.Features.Measurements.StellarTemperature;
@@ -7,15 +8,12 @@ namespace AstroLab.Api.Features.Measurements.StellarTemperature;
 /// colour-temperature relation. The response is always a model-derived estimate, never a direct
 /// measurement.
 /// </summary>
-public static class StellarTemperatureEndpoint
+internal sealed class StellarTemperatureEndpoint : IApiEndpoint<MapMeasurementsEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapStellarTemperatureEndpoint()
-        {
-            group.MapGet("/stellar-temperature", EstimateTemperature)
-                .WithSummary("Estimates a star's effective temperature from a colour index.");
-        }
+        app.MapGet("/stellar-temperature", EstimateTemperature)
+            .WithSummary("Estimates a star's effective temperature from a colour index.");
     }
 
     private static IResult EstimateTemperature(double colourIndex)
@@ -25,6 +23,6 @@ public static class StellarTemperatureEndpoint
         var estimateResult = StellarTemperatureEstimator.EstimateKelvin(request.ColourIndex);
 
         return estimateResult.ToApiResult(temperatureKelvin =>
-            Results.Ok(StellarTemperatureResponse.Create(request.ColourIndex, temperatureKelvin, StellarTemperatureEstimator.MethodName)));
+            TypedResults.Ok(StellarTemperatureResponse.Create(request.ColourIndex, temperatureKelvin, StellarTemperatureEstimator.MethodName)));
     }
 }

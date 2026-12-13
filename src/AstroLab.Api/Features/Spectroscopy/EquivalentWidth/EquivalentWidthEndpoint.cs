@@ -1,18 +1,16 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Spectroscopy.EquivalentWidth;
 
 /// <summary>Calculates the equivalent width of a spectral feature over a supplied wavelength interval.</summary>
-public static class EquivalentWidthEndpoint
+internal sealed class EquivalentWidthEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapEquivalentWidthEndpoint()
-        {
-            group.MapPost("/{fileId}/equivalent-width", CalculateEquivalentWidthAsync)
-                .WithSummary("Calculates the equivalent width (absorption or emission, per the documented sign convention) over a wavelength interval.");
-        }
+        app.MapPost("/{fileId}/equivalent-width", CalculateEquivalentWidthAsync)
+            .WithSummary("Calculates the equivalent width (absorption or emission, per the documented sign convention) over a wavelength interval.");
     }
 
     private static async Task<IResult> CalculateEquivalentWidthAsync(
@@ -64,7 +62,7 @@ public static class EquivalentWidthEndpoint
 
         var equivalentWidthResult = EquivalentWidthCalculator.Calculate([.. windowWavelengths], [.. windowFlux]);
 
-        return equivalentWidthResult.ToApiResult(equivalentWidth => Results.Ok(EquivalentWidthResponse.Create(
+        return equivalentWidthResult.ToApiResult(equivalentWidth => TypedResults.Ok(EquivalentWidthResponse.Create(
             fileId, equivalentWidth, request.MinWavelength, request.MaxWavelength, isWavelengthCalibrated: true)));
     }
 }

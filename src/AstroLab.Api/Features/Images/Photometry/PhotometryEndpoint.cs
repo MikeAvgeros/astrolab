@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Photometry;
 using AstroLab.Infrastructure.Storage;
@@ -5,15 +6,12 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.Photometry;
 
 /// <summary>Aperture photometry: background-subtracted flux measurement at a pixel position.</summary>
-public static class PhotometryEndpoint
+internal sealed class PhotometryEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapPhotometryEndpoint()
-        {
-            group.MapPost("/{fileId}/photometry/aperture", MeasureApertureAsync)
-                .WithSummary("Measures background-subtracted aperture flux at a pixel position in the first image-bearing HDU.");
-        }
+        app.MapPost("/{fileId}/photometry/aperture", MeasureApertureAsync)
+            .WithSummary("Measures background-subtracted aperture flux at a pixel position in the first image-bearing HDU.");
     }
 
     private static async Task<IResult> MeasureApertureAsync(
@@ -73,7 +71,7 @@ public static class PhotometryEndpoint
 
         var snrResult = PhotometricUncertainty.ComputeSignalToNoiseRatio(measurement.NetFlux, fluxUncertainty);
 
-        return Results.Ok(AperturePhotometryResponse.Create(
+        return TypedResults.Ok(AperturePhotometryResponse.Create(
             fileId,
             measurement.RawFlux,
             measurement.ApertureArea,

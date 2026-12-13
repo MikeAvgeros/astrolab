@@ -1,18 +1,16 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Spectroscopy.LineFit;
 
 /// <summary>Fits a Gaussian profile to a spectral line over a supplied wavelength region.</summary>
-public static class LineFitEndpoint
+internal sealed class LineFitEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapLineFitEndpoint()
-        {
-            group.MapPost("/{fileId}/lines/fit", FitLineAsync)
-                .WithSummary("Fits a Gaussian line profile (centre, amplitude, FWHM, integrated flux) over a supplied wavelength region.");
-        }
+        app.MapPost("/{fileId}/lines/fit", FitLineAsync)
+            .WithSummary("Fits a Gaussian line profile (centre, amplitude, FWHM, integrated flux) over a supplied wavelength region.");
     }
 
     private static async Task<IResult> FitLineAsync(string fileId, LineFitRequest request, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -64,7 +62,7 @@ public static class LineFitEndpoint
         var fitResult = SpectralLineFitter.FitGaussian(
             [.. windowWavelengths], [.. windowFlux], request.InitialCentre, request.InitialAmplitude, request.InitialFwhm);
 
-        return fitResult.ToApiResult(fit => Results.Ok(LineFitResponse.Create(
+        return fitResult.ToApiResult(fit => TypedResults.Ok(LineFitResponse.Create(
             fileId,
             fit.Baseline, fit.BaselineUncertainty,
             fit.Amplitude, fit.AmplitudeUncertainty,

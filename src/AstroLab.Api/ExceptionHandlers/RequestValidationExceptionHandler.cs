@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 
-namespace AstroLab.Api;
+namespace AstroLab.Api.ExceptionHandlers;
 
 /// <summary>
 /// Maps request-boundary binding/validation failures to HTTP 400. This covers
@@ -20,7 +20,7 @@ namespace AstroLab.Api;
 /// message.
 /// </para>
 /// </summary>
-public sealed class RequestValidationExceptionHandler : IExceptionHandler
+internal sealed class RequestValidationExceptionHandler : IExceptionHandler
 {
     private const string InvalidRequestCode = "invalid_request";
     private const string AstroLabAssemblyPrefix = "AstroLab.";
@@ -40,7 +40,7 @@ public sealed class RequestValidationExceptionHandler : IExceptionHandler
             return false;
         }
 
-        await Results.Problem(title: InvalidRequestCode, detail: message, statusCode: statusCode)
+        await TypedResults.Problem(title: InvalidRequestCode, detail: message, statusCode: statusCode)
             .ExecuteAsync(httpContext);
 
         return true;

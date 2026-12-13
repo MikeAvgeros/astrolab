@@ -1,18 +1,16 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Spectroscopy.Snr;
 
 /// <summary>Reports a representative spectral signal-to-noise ratio.</summary>
-public static class SnrEndpoint
+internal sealed class SnrEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapSnrEndpoint()
-        {
-            group.MapGet("/{fileId}/snr", GetSnrAsync)
-                .WithSummary("Reports overall and per-sample spectral signal-to-noise ratio.");
-        }
+        app.MapGet("/{fileId}/snr", GetSnrAsync)
+            .WithSummary("Reports overall and per-sample spectral signal-to-noise ratio.");
     }
 
     private static async Task<IResult> GetSnrAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -35,6 +33,6 @@ public static class SnrEndpoint
 
         var snrResult = SpectrumSignalToNoiseEstimator.Estimate(spectrumResult.Value);
 
-        return snrResult.ToApiResult(snr => Results.Ok(SnrResponse.Create(fileId, snr.OverallSnr, [.. snr.PerSampleSnr])));
+        return snrResult.ToApiResult(snr => TypedResults.Ok(SnrResponse.Create(fileId, snr.OverallSnr, [.. snr.PerSampleSnr])));
     }
 }

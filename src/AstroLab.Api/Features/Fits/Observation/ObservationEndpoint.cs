@@ -1,23 +1,21 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Fits.Observation;
 
 /// <summary>Reports observation metadata and provenance for a staged FITS file, keeping values read directly from the FITS header distinct from values AstroLab derives (such as WCS-based pixel scale).</summary>
-public static class ObservationEndpoint
+internal sealed class ObservationEndpoint : IApiEndpoint<MapFitsEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapObservationEndpoint()
-        {
-            group.MapGet("/{fileId}/observation", GetObservationAsync)
-                .WithSummary("Reports observation date/time, target, instrument, filter, exposure, detector, and calibration/provenance metadata, plus AstroLab-derived WCS/pixel-scale information.");
-        }
+        app.MapGet("/{fileId}/observation", GetObservationAsync)
+            .WithSummary("Reports observation date/time, target, instrument, filter, exposure, detector, and calibration/provenance metadata, plus AstroLab-derived WCS/pixel-scale information.");
     }
 
     private static async Task<IResult> GetObservationAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
     {
         var hdusResult = await datasetReader.ReadAllHdusAsync(fileId, cancellationToken);
 
-        return hdusResult.ToApiResult(hdus => Results.Ok(ObservationResponse.Create(fileId, hdus)));
+        return hdusResult.ToApiResult(hdus => TypedResults.Ok(ObservationResponse.Create(fileId, hdus)));
     }
 }

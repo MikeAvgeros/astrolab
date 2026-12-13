@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Photometry;
 using AstroLab.Infrastructure.Storage;
@@ -5,15 +6,12 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.DifferentialPhotometry;
 
 /// <summary>Differential photometry between a target aperture and a comparison aperture in the same staged image.</summary>
-public static class DifferentialPhotometryEndpoint
+internal sealed class DifferentialPhotometryEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapDifferentialPhotometryEndpoint()
-        {
-            group.MapPost("/{fileId}/photometry/differential", MeasureDifferentialAsync)
-                .WithSummary("Measures differential photometry between a target and comparison aperture.");
-        }
+        app.MapPost("/{fileId}/photometry/differential", MeasureDifferentialAsync)
+            .WithSummary("Measures differential photometry between a target and comparison aperture.");
     }
 
     private static async Task<IResult> MeasureDifferentialAsync(
@@ -112,7 +110,7 @@ public static class DifferentialPhotometryEndpoint
         var comparisonSnr = PhotometricUncertainty.ComputeSignalToNoiseRatio(
             comparison.NetFlux, comparisonUncertainty);
 
-        return Results.Ok(DifferentialPhotometryResponse.Create(
+        return TypedResults.Ok(DifferentialPhotometryResponse.Create(
             fileId, targetMagnitude.Magnitude, comparisonMagnitude.Magnitude, differentialMagnitude, uncertainty,
             targetSnr.IsSuccess ? targetSnr.Value : null, comparisonSnr.IsSuccess ? comparisonSnr.Value : null));
     }

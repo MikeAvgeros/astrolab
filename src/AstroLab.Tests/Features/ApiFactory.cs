@@ -1,3 +1,4 @@
+using AstroLab.Api;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -9,7 +10,7 @@ namespace AstroLab.Tests.Features;
 /// storage to a per-instance temp directory so tests never touch (or depend on) the repo's
 /// <c>storage/</c> directory.
 /// </summary>
-public sealed class ApiFactory : WebApplicationFactory<Program>
+public sealed class ApiFactory : WebApplicationFactory<IApiMarker>
 {
     public string StorageRoot { get; } = Path.Combine(Path.GetTempPath(), "astrolab-api-tests-" + Guid.NewGuid().ToString("N"));
 

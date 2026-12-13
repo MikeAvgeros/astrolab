@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
@@ -12,15 +13,12 @@ namespace AstroLab.Api.Features.Spectroscopy.Lines;
 /// <see cref="SpectralLineDetector.DefaultContinuumWindowBins"/>), which should be several times wider
 /// than the lines being sought.
 /// </summary>
-public static class LinesEndpoint
+internal sealed class LinesEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapLinesEndpoint()
-        {
-            group.MapGet("/{fileId}/lines", DetectLinesAsync)
-                .WithSummary("Detects and characterises absorption/emission spectral lines in an extracted 1D spectrum.");
-        }
+        app.MapGet("/{fileId}/lines", DetectLinesAsync)
+            .WithSummary("Detects and characterises absorption/emission spectral lines in an extracted 1D spectrum.");
     }
 
     private static async Task<IResult> DetectLinesAsync(
@@ -52,7 +50,7 @@ public static class LinesEndpoint
         var detectResult = SpectralLineDetector.Detect(
             extractResult.Value, request.SignificanceThreshold ?? SpectralLineDetector.DefaultSignificanceSigma, request.ContinuumWindowBins);
 
-        return detectResult.ToApiResult(lines => Results.Ok(LineDetectionResponse.Create(
+        return detectResult.ToApiResult(lines => TypedResults.Ok(LineDetectionResponse.Create(
             fileId,
             [.. lines.Select(line => ToDto(line, request.DispersionCoefficients))])));
     }

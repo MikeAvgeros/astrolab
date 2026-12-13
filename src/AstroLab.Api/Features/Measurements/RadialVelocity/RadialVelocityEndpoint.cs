@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Spectroscopy;
 
 namespace AstroLab.Api.Features.Measurements.RadialVelocity;
@@ -7,15 +8,12 @@ namespace AstroLab.Api.Features.Measurements.RadialVelocity;
 /// line's rest wavelength and its observed wavelength, as identified in file <c>fileId</c>'s staged
 /// spectrum by the caller.
 /// </summary>
-public static class RadialVelocityEndpoint
+internal sealed class RadialVelocityEndpoint : IApiEndpoint<MapMeasurementsEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapRadialVelocityEndpoint()
-        {
-            group.MapGet("/{fileId}/radial-velocity", MeasureRadialVelocity)
-                .WithSummary("Measures radial velocity from a spectral line's Doppler shift.");
-        }
+        app.MapGet("/{fileId}/radial-velocity", MeasureRadialVelocity)
+            .WithSummary("Measures radial velocity from a spectral line's Doppler shift.");
     }
 
     private static IResult MeasureRadialVelocity(string fileId, double restWavelengthNm, double observedWavelengthNm)
@@ -25,6 +23,6 @@ public static class RadialVelocityEndpoint
         var velocityResult = RadialVelocityEstimator.EstimateKilometersPerSecond(request.ObservedWavelengthNm, request.RestWavelengthNm);
 
         return velocityResult.ToApiResult(radialVelocityKmPerSec =>
-            Results.Ok(RadialVelocityResponse.Create(fileId, radialVelocityKmPerSec, RadialVelocityEstimator.MethodName)));
+            TypedResults.Ok(RadialVelocityResponse.Create(fileId, radialVelocityKmPerSec, RadialVelocityEstimator.MethodName)));
     }
 }

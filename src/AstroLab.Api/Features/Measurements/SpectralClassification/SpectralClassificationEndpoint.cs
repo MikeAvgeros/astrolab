@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Api.Features.Spectroscopy;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
@@ -10,15 +11,12 @@ namespace AstroLab.Api.Features.Measurements.SpectralClassification;
 /// trace/aperture is requested here, unlike <c>Extract</c>). The response is always a model-derived
 /// estimate, never a precise spectral subtype.
 /// </summary>
-public static class SpectralClassificationEndpoint
+internal sealed class SpectralClassificationEndpoint : IApiEndpoint<MapMeasurementsEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapSpectralClassificationEndpoint()
-        {
-            group.MapGet("/{fileId}/spectral-classification", ClassifySpectrumAsync)
-                .WithSummary("Estimates a coarse spectral classification from a staged spectrum's absorption/emission line density.");
-        }
+        app.MapGet("/{fileId}/spectral-classification", ClassifySpectrumAsync)
+            .WithSummary("Estimates a coarse spectral classification from a staged spectrum's absorption/emission line density.");
     }
 
     private static async Task<IResult> ClassifySpectrumAsync(
@@ -46,6 +44,6 @@ public static class SpectralClassificationEndpoint
             extractResult.Value, request.SignificanceThreshold ?? SpectralLineDetector.DefaultSignificanceSigma);
 
         return classifyResult.ToApiResult(estimate =>
-            Results.Ok(SpectralClassificationResponse.Create(fileId, estimate.SpectralType, estimate.Confidence, SpectralTypeClassifier.MethodName)));
+            TypedResults.Ok(SpectralClassificationResponse.Create(fileId, estimate.SpectralType, estimate.Confidence, SpectralTypeClassifier.MethodName)));
     }
 }

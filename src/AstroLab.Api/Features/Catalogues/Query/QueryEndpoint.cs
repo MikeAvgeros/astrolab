@@ -1,17 +1,15 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Infrastructure.Catalogues;
 
 namespace AstroLab.Api.Features.Catalogues.Query;
 
 /// <summary>Cone-searches a named external catalogue (e.g. a VizieR table such as "I/355/gaiadr3") for sources near a sky position.</summary>
-public static class QueryEndpoint
+internal sealed class QueryEndpoint : IApiEndpoint<MapCataloguesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapQueryEndpoint()
-        {
-            group.MapGet("/query", QueryCatalogueAsync)
-                .WithSummary("Cone-searches an external astronomical catalogue via VizieR's TAP service.");
-        }
+        app.MapGet("/query", QueryCatalogueAsync)
+            .WithSummary("Cone-searches an external astronomical catalogue via VizieR's TAP service.");
     }
 
     private static async Task<IResult> QueryCatalogueAsync(
@@ -30,6 +28,6 @@ public static class QueryEndpoint
 
         var result = await catalogueClient.ConeSearchAsync(query, cancellationToken);
 
-        return result.ToApiResult(entries => Results.Ok(CatalogueQueryResponse.Create(request.CatalogueId, entries)));
+        return result.ToApiResult(entries => TypedResults.Ok(CatalogueQueryResponse.Create(request.CatalogueId, entries)));
     }
 }

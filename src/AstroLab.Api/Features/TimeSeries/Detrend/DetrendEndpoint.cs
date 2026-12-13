@@ -1,18 +1,16 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.TimeSeries;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.TimeSeries.Detrend;
 
 /// <summary>Removes a long-term trend (linear or moving-median) from a staged light curve.</summary>
-public static class DetrendEndpoint
+internal sealed class DetrendEndpoint : IApiEndpoint<MapTimeSeriesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapDetrendEndpoint()
-        {
-            group.MapPost("/{fileId}/detrend", DetrendLightCurveAsync)
-                .WithSummary("Removes a long-term trend (linear or moving-median) from a staged light curve.");
-        }
+        app.MapPost("/{fileId}/detrend", DetrendLightCurveAsync)
+            .WithSummary("Removes a long-term trend (linear or moving-median) from a staged light curve.");
     }
 
     private static async Task<IResult> DetrendLightCurveAsync(
@@ -32,6 +30,6 @@ public static class DetrendEndpoint
         var detrendResult = LightCurveDetrender.Detrend(data.Time, data.Flux, request.Method, request.WindowDuration);
 
         return detrendResult.ToApiResult(detrended =>
-            Results.Ok(DetrendResponse.Create(fileId, [.. data.Time], [.. detrended])));
+            TypedResults.Ok(DetrendResponse.Create(fileId, [.. data.Time], [.. detrended])));
     }
 }

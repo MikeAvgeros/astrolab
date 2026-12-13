@@ -1,19 +1,17 @@
 using System.Collections.Immutable;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Spectroscopy.Extract;
 
 /// <summary>Extracts a 1D flux spectrum (optionally wavelength-calibrated) from the first image-bearing HDU classified as a spectrum.</summary>
-public static class ExtractEndpoint
+internal sealed class ExtractEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapExtractEndpoint()
-        {
-            group.MapPost("/{fileId}/extract", ExtractAsync)
-                .WithSummary("Extracts a 1D flux spectrum (optionally wavelength-calibrated) from the first image-bearing HDU classified as a spectrum.");
-        }
+        app.MapPost("/{fileId}/extract", ExtractAsync)
+            .WithSummary("Extracts a 1D flux spectrum (optionally wavelength-calibrated) from the first image-bearing HDU classified as a spectrum.");
     }
 
     private static async Task<IResult> ExtractAsync(
@@ -72,6 +70,6 @@ public static class ExtractEndpoint
             wavelengths = [.. wavelengthBuffer];
         }
 
-        return Results.Ok(SpectrumExtractionResponse.Create(fileId, wavelengths, [.. spectrum]));
+        return TypedResults.Ok(SpectrumExtractionResponse.Create(fileId, wavelengths, [.. spectrum]));
     }
 }

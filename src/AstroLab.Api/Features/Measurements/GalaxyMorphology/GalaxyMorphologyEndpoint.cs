@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Sources;
 using AstroLab.Infrastructure.Storage;
 
@@ -9,15 +10,12 @@ namespace AstroLab.Api.Features.Measurements.GalaxyMorphology;
 /// Sersic profile fit (see <c>GalaxyMorphologyAnalyzer</c>). The response is always a model-derived
 /// estimate, never a direct measurement.
 /// </summary>
-public static class GalaxyMorphologyEndpoint
+internal sealed class GalaxyMorphologyEndpoint : IApiEndpoint<MapMeasurementsEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapGalaxyMorphologyEndpoint()
-        {
-            group.MapGet("/{fileId}/galaxy-morphology", EstimateMorphologyAsync)
-                .WithSummary("Estimates a galaxy's size, ellipticity, and coarse morphological type from the source nearest a pixel position.");
-        }
+        app.MapGet("/{fileId}/galaxy-morphology", EstimateMorphologyAsync)
+            .WithSummary("Estimates a galaxy's size, ellipticity, and coarse morphological type from the source nearest a pixel position.");
     }
 
     private static async Task<IResult> EstimateMorphologyAsync(
@@ -38,7 +36,7 @@ public static class GalaxyMorphologyEndpoint
 
         var estimateResult = GalaxyMorphologyAnalyzer.Analyze(dataset.Pixels, width, height, request.CenterX, request.CenterY);
 
-        return estimateResult.ToApiResult(estimate => Results.Ok(GalaxyMorphologyResponse.Create(
+        return estimateResult.ToApiResult(estimate => TypedResults.Ok(GalaxyMorphologyResponse.Create(
             fileId, estimate.EffectiveRadiusPixels, estimate.Ellipticity, estimate.MorphologicalType,
             estimate.ConcentrationIndex, GalaxyMorphologyAnalyzer.MethodName)));
     }

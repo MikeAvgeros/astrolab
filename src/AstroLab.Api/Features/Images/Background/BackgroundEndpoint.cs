@@ -1,18 +1,16 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Images.Background;
 
 /// <summary>Models the 2D sky background of a staged image on a mesh, reporting a robust background level and noise floor for source detection.</summary>
-public static class BackgroundEndpoint
+internal sealed class BackgroundEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapBackgroundEndpoint()
-        {
-            group.MapGet("/{fileId}/background", ModelBackgroundAsync)
-                .WithSummary("Models the 2D sky background of a staged image on a mesh.");
-        }
+        app.MapGet("/{fileId}/background", ModelBackgroundAsync)
+            .WithSummary("Models the 2D sky background of a staged image on a mesh.");
     }
 
     private static async Task<IResult> ModelBackgroundAsync(
@@ -37,6 +35,6 @@ public static class BackgroundEndpoint
         var modelResult = ImageBackgroundModeller.Model(dataset.Pixels, width, height, request.MeshSizePixels);
 
         return modelResult.ToApiResult(model =>
-            Results.Ok(BackgroundModelResponse.Create(fileId, model.MeshSizePixels, model.MedianBackground, model.BackgroundRms)));
+            TypedResults.Ok(BackgroundModelResponse.Create(fileId, model.MeshSizePixels, model.MedianBackground, model.BackgroundRms)));
     }
 }

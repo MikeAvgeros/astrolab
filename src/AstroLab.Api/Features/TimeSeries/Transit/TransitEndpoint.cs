@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.TimeSeries;
 using AstroLab.Infrastructure.Storage;
 
@@ -7,15 +8,12 @@ namespace AstroLab.Api.Features.TimeSeries.Transit;
 /// Searches a light curve for periodic transit (brightness-dip) signals using a Box Least Squares
 /// search, characterising a detected candidate's period, depth, duration, and epoch.
 /// </summary>
-public static class TransitEndpoint
+internal sealed class TransitEndpoint : IApiEndpoint<MapTimeSeriesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapTransitEndpoint()
-        {
-            group.MapGet("/{fileId}/transit", SearchForTransitsAsync)
-                .WithSummary("Searches a light curve for periodic transit (brightness-dip) signals using a Box Least Squares search.");
-        }
+        app.MapGet("/{fileId}/transit", SearchForTransitsAsync)
+            .WithSummary("Searches a light curve for periodic transit (brightness-dip) signals using a Box Least Squares search.");
     }
 
     private static async Task<IResult> SearchForTransitsAsync(
@@ -34,7 +32,7 @@ public static class TransitEndpoint
 
         var searchResult = TransitSearch.Search(data.Time, data.Flux, request.MinPeriod, request.MaxPeriod, request.MinTransitDepth);
 
-        return searchResult.ToApiResult(search => Results.Ok(
+        return searchResult.ToApiResult(search => TypedResults.Ok(
             TransitResponse.Create(fileId, search.Period, search.Depth, search.Duration, search.Epoch)));
     }
 }

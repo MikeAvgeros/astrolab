@@ -1,23 +1,21 @@
 using System.Collections.Immutable;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Images.Statistics;
 
 /// <summary>Computes summary pixel statistics for the first image-bearing HDU of a staged FITS file.</summary>
-public static class StatisticsEndpoint
+internal sealed class StatisticsEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
     private const double MedianPercentile = 50.0;
 
     private static readonly ImmutableArray<double> DefaultPercentiles = [1.0, 5.0, 25.0, MedianPercentile, 75.0, 95.0, 99.0];
 
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapStatisticsEndpoint()
-        {
-            group.MapGet("/{fileId}/statistics", GetStatisticsAsync)
-                .WithSummary("Computes summary pixel statistics for the first image-bearing HDU.");
-        }
+        app.MapGet("/{fileId}/statistics", GetStatisticsAsync)
+            .WithSummary("Computes summary pixel statistics for the first image-bearing HDU.");
     }
 
     private static async Task<IResult> GetStatisticsAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -63,7 +61,7 @@ public static class StatisticsEndpoint
             percentileDtos[i] = PercentileDto.Create(DefaultPercentiles[i], percentileValues[i]);
         }
 
-        return Results.Ok(ImageStatisticsResponse.Create(
+        return TypedResults.Ok(ImageStatisticsResponse.Create(
             fileId, stats.Min, stats.Max, stats.Mean, median, stats.StdDev, stats.ValidPixelCount, stats.TotalPixelCount,
             stats.InvalidPixelCount, stats.DeadPixelPercentage, skyBackground.SkySigma, [.. percentileDtos]));
     }

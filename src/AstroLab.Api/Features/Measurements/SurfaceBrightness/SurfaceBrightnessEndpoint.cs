@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Photometry;
@@ -11,15 +12,12 @@ namespace AstroLab.Api.Features.Measurements.SurfaceBrightness;
 /// The aperture flux is background-subtracted using the local sky level estimated in the requested
 /// annulus, so the result describes the source rather than the source plus sky.
 /// </summary>
-public static class SurfaceBrightnessEndpoint
+internal sealed class SurfaceBrightnessEndpoint : IApiEndpoint<MapMeasurementsEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapSurfaceBrightnessEndpoint()
-        {
-            group.MapGet("/{fileId}/surface-brightness", MeasureSurfaceBrightnessAsync)
-                .WithSummary("Measures surface brightness within an aperture on a staged image.");
-        }
+        app.MapGet("/{fileId}/surface-brightness", MeasureSurfaceBrightnessAsync)
+            .WithSummary("Measures surface brightness within an aperture on a staged image.");
     }
 
     private static async Task<IResult> MeasureSurfaceBrightnessAsync(
@@ -98,7 +96,7 @@ public static class SurfaceBrightnessEndpoint
             magnitudeResult.Value.Magnitude, magnitudeResult.Value.MagnitudeUncertainty,
             measurement.ApertureArea, wcs.PixelScaleXDegrees, wcs.PixelScaleYDegrees);
 
-        return surfaceBrightnessResult.ToApiResult(surfaceBrightness => Results.Ok(SurfaceBrightnessResponse.Create(
+        return surfaceBrightnessResult.ToApiResult(surfaceBrightness => TypedResults.Ok(SurfaceBrightnessResponse.Create(
             fileId, surfaceBrightness.SurfaceBrightness, surfaceBrightness.SurfaceBrightnessUncertainty, InstrumentalPhotometry.DefaultZeroPoint)));
     }
 }

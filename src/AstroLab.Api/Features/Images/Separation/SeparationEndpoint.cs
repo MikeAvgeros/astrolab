@@ -1,18 +1,16 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Astrometry;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Images.Separation;
 
 /// <summary>Computes the angular separation between two pixel positions in a staged image via its WCS solution.</summary>
-public static class SeparationEndpoint
+internal sealed class SeparationEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapSeparationEndpoint()
-        {
-            group.MapGet("/{fileId}/astrometry/separation", ComputeSeparationAsync)
-                .WithSummary("Computes the angular separation between two pixel positions via the image's WCS.");
-        }
+        app.MapGet("/{fileId}/astrometry/separation", ComputeSeparationAsync)
+            .WithSummary("Computes the angular separation between two pixel positions via the image's WCS.");
     }
 
     private static async Task<IResult> ComputeSeparationAsync(
@@ -64,6 +62,6 @@ public static class SeparationEndpoint
 
         var separationResult = AngularSeparation.ComputeArcseconds(firstRightAscension, firstDeclination, secondRightAscension, secondDeclination);
 
-        return separationResult.ToApiResult(separationArcsec => Results.Ok(AngularSeparationResponse.Create(fileId, separationArcsec)));
+        return separationResult.ToApiResult(separationArcsec => TypedResults.Ok(AngularSeparationResponse.Create(fileId, separationArcsec)));
     }
 }

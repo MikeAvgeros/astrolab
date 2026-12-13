@@ -1,17 +1,15 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Images.ApertureCorrection;
 
 /// <summary>Applies a multiplicative aperture correction to a measured flux, propagating uncertainty where supplied.</summary>
-public static class ApertureCorrectionEndpoint
+internal sealed class ApertureCorrectionEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapApertureCorrectionEndpoint()
-        {
-            group.MapPost("/{fileId}/photometry/aperture-correction", ApplyApertureCorrectionAsync)
-                .WithSummary("Applies an aperture correction to a measured flux and propagates uncertainty where available.");
-        }
+        app.MapPost("/{fileId}/photometry/aperture-correction", ApplyApertureCorrectionAsync)
+            .WithSummary("Applies an aperture correction to a measured flux and propagates uncertainty where available.");
     }
 
     private static async Task<IResult> ApplyApertureCorrectionAsync(
@@ -29,7 +27,7 @@ public static class ApertureCorrectionEndpoint
         var correctionResult = Core.Photometry.ApertureCorrection.Apply(
             request.MeasuredFlux, request.CorrectionFactor, request.MeasuredFluxUncertainty);
 
-        return correctionResult.ToApiResult(correction => Results.Ok(
+        return correctionResult.ToApiResult(correction => TypedResults.Ok(
             ApertureCorrectionResponse.Create(fileId, correction.CorrectedFlux, correction.CorrectedFluxUncertainty)));
     }
 }

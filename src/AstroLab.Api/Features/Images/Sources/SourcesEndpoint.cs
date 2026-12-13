@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Sources;
 using AstroLab.Infrastructure.Storage;
@@ -6,15 +7,12 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.Sources;
 
 /// <summary>Detects candidate point sources in the primary image HDU of a staged FITS file.</summary>
-public static class SourcesEndpoint
+internal sealed class SourcesEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapSourcesEndpoint()
-        {
-            group.MapGet("/{fileId}/sources", DetectSourcesAsync)
-                .WithSummary("Detects candidate point sources in the primary image HDU, reporting RA/Dec where the file carries a usable WCS.");
-        }
+        app.MapGet("/{fileId}/sources", DetectSourcesAsync)
+            .WithSummary("Detects candidate point sources in the primary image HDU, reporting RA/Dec where the file carries a usable WCS.");
     }
 
     private static async Task<IResult> DetectSourcesAsync(
@@ -58,7 +56,7 @@ public static class SourcesEndpoint
             })
             .ToImmutableList();
 
-        return Results.Ok(SourceDetectionResponse.Create(fileId, sourceDtos));
+        return TypedResults.Ok(SourceDetectionResponse.Create(fileId, sourceDtos));
     }
 
     private static (double? RightAscension, double? Declination) ResolveWorldCoordinates(Wcs? wcs, DetectedSource source)

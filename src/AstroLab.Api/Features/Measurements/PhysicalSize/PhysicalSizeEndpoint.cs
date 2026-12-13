@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Astrometry;
 
 namespace AstroLab.Api.Features.Measurements.PhysicalSize;
@@ -8,15 +9,12 @@ namespace AstroLab.Api.Features.Measurements.PhysicalSize;
 /// arcseconds times distance in parsecs. Distance is a caller-supplied assumption, so the result is
 /// always distance-dependent rather than a direct measurement.
 /// </summary>
-public static class PhysicalSizeEndpoint
+internal sealed class PhysicalSizeEndpoint : IApiEndpoint<MapMeasurementsEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapPhysicalSizeEndpoint()
-        {
-            group.MapGet("/physical-size", CalculatePhysicalSize)
-                .WithSummary("Converts an angular size and a known distance into a physical size.");
-        }
+        app.MapGet("/physical-size", CalculatePhysicalSize)
+            .WithSummary("Converts an angular size and a known distance into a physical size.");
     }
 
     private static IResult CalculatePhysicalSize(double angularSizeArcsec, double distanceParsecs)
@@ -26,7 +24,7 @@ public static class PhysicalSizeEndpoint
         var physicalSizeResult = PhysicalSizeCalculator.ComputeAstronomicalUnits(request.AngularSizeArcsec, request.DistanceParsecs);
 
         return physicalSizeResult.ToApiResult(physicalSizeAu =>
-            Results.Ok(PhysicalSizeResponse.Create(
+            TypedResults.Ok(PhysicalSizeResponse.Create(
                 request.AngularSizeArcsec, request.DistanceParsecs, physicalSizeAu, PhysicalSizeCalculator.MethodName)));
     }
 }

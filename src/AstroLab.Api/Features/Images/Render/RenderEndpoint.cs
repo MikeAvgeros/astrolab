@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Infrastructure.ImageRendering;
 using AstroLab.Infrastructure.Storage;
@@ -5,15 +6,12 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.Render;
 
 /// <summary>Renders the first image-bearing HDU of a staged FITS file as a browser-displayable PNG.</summary>
-public static class RenderEndpoint
+internal sealed class RenderEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapRenderEndpoint()
-        {
-            group.MapGet("/{fileId}/render", RenderAsync)
-                .WithSummary("Renders the first image-bearing HDU of a staged FITS file as a PNG.");
-        }
+        app.MapGet("/{fileId}/render", RenderAsync)
+            .WithSummary("Renders the first image-bearing HDU of a staged FITS file as a PNG.");
     }
 
     private static async Task<IResult> RenderAsync(
@@ -48,6 +46,6 @@ public static class RenderEndpoint
 
         var pngResult = FitsImageRenderer.RenderToPng(dataset.Pixels, width, height, options);
 
-        return pngResult.ToApiResult(png => Results.File(png, "image/png"));
+        return pngResult.ToApiResult(png => TypedResults.File(png, "image/png"));
     }
 }

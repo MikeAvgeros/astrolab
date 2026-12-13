@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Storage;
@@ -6,17 +7,14 @@ using AstroLab.Infrastructure.Storage;
 namespace AstroLab.Api.Features.Images.Contours;
 
 /// <summary>Generates contour level geometry (marching-squares polyline segments) from a staged image's pixel data.</summary>
-public static class ContoursEndpoint
+internal sealed class ContoursEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
     private const int DefaultLevelCount = 5;
 
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapContoursEndpoint()
-        {
-            group.MapGet("/{fileId}/contours", GetContoursAsync)
-                .WithSummary("Generates scientific contour geometry from an image's pixel data, at configurable or automatically calculated levels.");
-        }
+        app.MapGet("/{fileId}/contours", GetContoursAsync)
+            .WithSummary("Generates scientific contour geometry from an image's pixel data, at configurable or automatically calculated levels.");
     }
 
     private static async Task<IResult> GetContoursAsync(
@@ -60,7 +58,7 @@ public static class ContoursEndpoint
             levelDtos.Add(ContourLevelDto.Create(level, polylines));
         }
 
-        return Results.Ok(ContoursResponse.Create(fileId, levelDtos.ToImmutable()));
+        return TypedResults.Ok(ContoursResponse.Create(fileId, levelDtos.ToImmutable()));
     }
 
     private static Result<double[]> ResolveLevels(ContoursRequest request, ReadOnlySpan<float> pixels) =>

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.TimeSeries;
 using AstroLab.Infrastructure.Storage;
 
@@ -11,15 +12,12 @@ namespace AstroLab.Api.Features.TimeSeries.Compare;
 /// mean magnitude offset, flux and variability ratios, and (where the sampling allows it) a
 /// comparison of their best-fit periods.
 /// </summary>
-public static class CompareEndpoint
+internal sealed class CompareEndpoint : IApiEndpoint<MapTimeSeriesEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapCompareEndpoint()
-        {
-            group.MapPost("/{fileId}/compare", CompareLightCurvesAsync)
-                .WithSummary("Compares a staged light curve against one or more other staged light curves.");
-        }
+        app.MapPost("/{fileId}/compare", CompareLightCurvesAsync)
+            .WithSummary("Compares a staged light curve against one or more other staged light curves.");
     }
 
     private static async Task<IResult> CompareLightCurvesAsync(
@@ -72,7 +70,7 @@ public static class CompareEndpoint
                 comparisonBestPeriod));
         }
 
-        return Results.Ok(LightCurveCompareResponse.Create(fileId, entries.ToImmutable()));
+        return TypedResults.Ok(LightCurveCompareResponse.Create(fileId, entries.ToImmutable()));
     }
 
     private static double? TryFindBestPeriod(ReadOnlySpan<double> time, ReadOnlySpan<double> flux)

@@ -1,3 +1,4 @@
+using AstroLab.Api.Features.Infrastructure;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
@@ -8,15 +9,12 @@ namespace AstroLab.Api.Features.Spectroscopy.Calibrate;
 /// spectrum extracted from the staged file, optionally also applying flux calibration when a
 /// sensitivity curve is supplied.
 /// </summary>
-public static class CalibrateEndpoint
+internal sealed class CalibrateEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
 {
-    extension(IEndpointRouteBuilder group)
+    public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        public void MapCalibrateEndpoint()
-        {
-            group.MapPost("/{fileId}/calibrate", CalibrateAsync)
-                .WithSummary("Applies wavelength (and, where supplied, flux) calibration to a 1D spectrum extracted from the staged file.");
-        }
+        app.MapPost("/{fileId}/calibrate", CalibrateAsync)
+            .WithSummary("Applies wavelength (and, where supplied, flux) calibration to a 1D spectrum extracted from the staged file.");
     }
 
     private static async Task<IResult> CalibrateAsync(
@@ -83,7 +81,7 @@ public static class CalibrateEndpoint
             fluxCalibrated = true;
         }
 
-        return Results.Ok(WavelengthCalibrationResponse.Create(
+        return TypedResults.Ok(WavelengthCalibrationResponse.Create(
             fileId, [.. coefficients], residualRms, [.. wavelengths], [.. spectrum], fluxCalibrated));
     }
 }

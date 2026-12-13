@@ -7,7 +7,7 @@ description: Use when reviewing AstroLab code for design quality, maintainabilit
 
 ## Purpose
 
-Review code as an experienced .NET engineer working within the AstroLab architecture.
+Review code as an experienced .NET engineer working within the AstroLab architecture. Read `.claude/review-guidelines.md` and the rule file for the area first.
 
 A solution can satisfy the specification and still be unnecessarily complex, difficult to maintain, or poorly designed. This review looks for those problems without replacing the specification.
 

@@ -11,8 +11,8 @@ namespace AstroLab.Tests.Features;
 /// <summary>
 /// Covers the <c>/api/catalogues/query</c> and <c>/api/catalogues/cross-match</c> endpoints
 /// end-to-end through the real API host, with <see cref="ICatalogueClient"/> replaced by a test
-/// double so no real VizieR network call is made (per spec.md §7.4, API tests must not require
-/// external archive services).
+/// double so no real VizieR network call is made (API tests must not require
+/// external archive services; see <c>.claude/rules/testing.md</c>).
 /// </summary>
 public sealed class CataloguesWorkflowTests : IClassFixture<ApiFactory>
 {

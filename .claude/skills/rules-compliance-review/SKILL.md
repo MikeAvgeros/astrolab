@@ -1,13 +1,13 @@
 ---
-name: spec-compliance-review
-description: Use when reviewing AstroLab changes for compliance with spec.md and CLAUDE.md. Audits architecture, coding standards, Result usage, FITS capabilities, performance, streaming, API boundaries, and tests.
+name: rules-compliance-review
+description: Use when reviewing AstroLab changes for compliance with CLAUDE.md and the rule files in .claude/rules/. Audits architecture, coding standards, Result usage, FITS capabilities, performance, streaming, API boundaries, and tests.
 ---
 
-# AstroLab Specification Compliance Review
+# AstroLab Rules Compliance Review
 
 ## Purpose
 
-Determine whether the current implementation or diff complies with the authoritative `spec.md` and the operational rules in `CLAUDE.md`.
+Determine whether the current implementation or diff complies with `CLAUDE.md` and the rule files in `.claude/rules/`.
 
 This is a compliance audit, not a general refactoring exercise.
 
@@ -15,9 +15,9 @@ This is a compliance audit, not a general refactoring exercise.
 
 1. Read `CLAUDE.md`.
 2. Identify the changed files.
-3. Read the relevant sections of `spec.md`.
+3. Read the `.claude/rules/` files for the areas touched, and `.claude/review-guidelines.md`.
 4. Inspect the complete affected implementations, not just the diff.
-5. Compare implementation against explicit MUST/MUST NOT requirements.
+5. Compare implementation against the explicit rules.
 6. Check established repository patterns.
 7. Report findings by severity.
 
@@ -25,8 +25,8 @@ This is a compliance audit, not a general refactoring exercise.
 
 Use:
 
-- **FAIL** — violates an explicit MUST/MUST NOT requirement or creates an architectural violation.
-- **WARN** — does not violate a hard requirement but is inconsistent with a SHOULD/preference or creates a meaningful maintainability/performance concern.
+- **FAIL** — violates an explicit rule or creates an architectural violation.
+- **WARN** — does not violate an explicit rule but is inconsistent with a stated preference or creates a meaningful maintainability/performance concern.
 - **PASS** — compliant and appropriate.
 
 Do not label stylistic disagreement as FAIL.
@@ -53,7 +53,7 @@ Check:
 - algorithms operate on appropriate representations
 - unnecessary allocations are avoided on hot paths
 
-Do not demand zero allocations for naturally allocated result objects unless the specification explicitly applies the zero-allocation requirement to that exact path.
+Do not demand zero allocations for naturally allocated result objects unless a rule explicitly applies a zero-allocation requirement to that exact path.
 
 ### FITS
 

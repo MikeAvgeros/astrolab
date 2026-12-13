@@ -8,7 +8,7 @@ namespace AstroLab.Api.Features.Measurements.SpectralClassification;
 /// Estimates a coarse spectral classification (OBAFGKM) from the absorption/emission-line density
 /// of a 1D spectrum collapsed from the full spatial extent of a staged spectroscopic frame (no
 /// trace/aperture is requested here, unlike <c>Extract</c>). The response is always a model-derived
-/// estimate, never a precise spectral subtype (see spec.md §6.5).
+/// estimate, never a precise spectral subtype.
 /// </summary>
 public static class SpectralClassificationEndpoint
 {

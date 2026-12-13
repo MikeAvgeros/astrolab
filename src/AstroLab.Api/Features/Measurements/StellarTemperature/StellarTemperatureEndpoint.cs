@@ -5,7 +5,7 @@ namespace AstroLab.Api.Features.Measurements.StellarTemperature;
 /// <summary>
 /// Estimates a star's effective temperature from a colour index via the Ballesteros (2012)
 /// colour-temperature relation. The response is always a model-derived estimate, never a direct
-/// measurement (see spec.md §6.5).
+/// measurement.
 /// </summary>
 public static class StellarTemperatureEndpoint
 {

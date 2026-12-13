@@ -1,237 +1,139 @@
-# CLAUDE.md
+# CLAUDE.md — astrolab
 
-This file provides guidance to Claude Code when working in this repository.
+Conventions and guardrails for this repository. The detailed rules are in `.claude/rules/`, each fact in one
+owning file; there is no separate specification document. General C#, security and source-control rules were
+aligned to `workbench-bff-api-com` `main` @ `6b2a3a7`; where they conflicted, workbench won, except the test
+framework: astrolab deliberately stays on xUnit v3, not NUnit. Update this when they are re-synced. [`README.md`](README.md) documents the running API.
 
-`spec.md` is the **authoritative project specification** for architecture, engineering requirements, coding standards, domain rules, API contracts, and implementation constraints. **Do not duplicate it here.** This file describes how Claude should approach work in the repository.
+## What this is
 
-Project-specific skills are under `.claude/skills/`. Use a skill when it clearly applies to the task; do not invoke unrelated skills. If a skill conflicts with `spec.md`, `spec.md` wins.
+A .NET 10 / C# 14 RESTful API for downloading, storing, parsing, analysing and visualising FITS astronomical
+datasets from ESO and MAST archives and direct uploads, plus a React SPA in `web/`. Architecture:
+**Functional Core, Imperative Shell**, **vertical slices** with **REPR** endpoints, and `Result<T>` for expected
+failures.
 
-## Specification and repository rules
+**Placement rule.**
 
-- Read the relevant `spec.md` sections before implementing a feature or changing architecture.
-- Treat `MUST` and `MUST NOT` requirements as hard constraints.
-- Prefer the most specific rule when an explicit exception exists.
-- Inspect existing implementations and follow established repository patterns before introducing new abstractions, dependencies, or projects.
-- Preserve existing public API contracts unless the task requires a change.
-- If the requested implementation conflicts with `spec.md`, follow the specification and explain the conflict.
-- Review the final diff against the applicable specification requirements.
+- What a result *means* (scientific and domain logic, validation, invariants) belongs in `AstroLab.Core`.
+- How data is *obtained or emitted* (I/O, native interop, archives, storage, encoding, rendering) belongs in
+  `AstroLab.Infrastructure`.
+- How it is *exposed* (HTTP contracts, orchestration) belongs in `AstroLab.Api`. How it *looks* belongs in `web/`.
 
-Keep information in the correct file:
-
-- **`spec.md`** — what the system must be and how code must conform.
-- **`CLAUDE.md`** — how Claude should work in the repository.
-
-Update `CLAUDE.md` only when a change affects Claude's workflow, tooling, or repository-specific working guidance. Update `spec.md` when a change affects architecture, coding standards, domain rules, API contracts, or implementation requirements. If both are affected, update both without duplicating the same rule.
-
-## Project context
-
-AstroLab is a .NET 10 / C# 14 RESTful API for downloading, storing, parsing, analysing, and visualising FITS astronomical datasets from ESO/MAST archives and direct uploads.
-
-Architecture:
-
-- **Functional Core, Imperative Shell (FCIS)**
-- **Vertical Slice Architecture** in the API
-- **REPR (Request–Endpoint–Response)** endpoint structure
-- `Result<T>` for expected failures
-
-Layers:
-
-- **Core** — pure, deterministic scientific/domain logic.
-- **Infrastructure** — I/O, native interop, storage, archive integration, and concrete rendering.
-- **API** — thin vertical slices coordinating layers and exposing HTTP contracts.
-- **Tests** — verification of Core, Infrastructure, and API behaviour.
-
-Use `spec.md` for detailed dependency and architectural rules.
-
-## Before implementing a task
-
-1. **Understand the existing code**
-   - Locate the relevant feature, Core algorithm, Infrastructure service, tests, and registrations.
-   - Read nearby implementations and identify existing abstractions/patterns before designing something new.
-   - Avoid unrelated changes.
-
-2. **Place the responsibility correctly**
-   - Scientific/domain decisions belong in Core.
-   - External I/O belongs in Infrastructure.
-   - Endpoint handlers should coordinate layers and HTTP concerns.
-   - Keep API DTOs at the API boundary.
-
-3. **Check the FITS capability model**
-   - A FITS file can provide multiple scientific capabilities; do not treat it as one exclusive type.
-   - Determine the capability actually required by the operation.
-   - Reuse existing capability detection and validation rather than adding endpoint-specific heuristics.
-
-4. **Prefer the simplest suitable implementation**
-   - Reuse existing types and patterns.
-   - Avoid speculative abstractions, interfaces, projects, dependencies, and extension points.
-   - Do not optimise prematurely; measure before introducing performance complexity.
-
-5. **Trace failure handling**
-   - Distinguish expected, caller-handleable failures from exceptional failures.
-   - Use the existing `Result<T>` and HTTP mapping path.
-   - Do not introduce a new exception-handling mechanism for one feature.
-
-6. **Consider data size and ownership**
-   - FITS files and pixel buffers can be large.
-   - Avoid whole-file buffering and unnecessary copies.
-   - Make native/unmanaged ownership and disposal explicit.
-   - Keep Core algorithms independent of how their input data was obtained.
-
-7. **Check dependencies**
-   - For a required NuGet package, verify the current stable version on nuget.org.
-   - Prefer the BCL or an existing dependency when it adequately provides the required functionality.
-   - Treat third-party libraries as implementation details unless they define an intentional architectural boundary.
-
-## Scientific functionality
-
-Use this implementation path:
-
-```text
-Required scientific capability
-        ↓
-Core model / algorithm
-        ↓
-Focused Core tests
-        ↓
-Infrastructure data access, if required
-        ↓
-API vertical slice
-        ↓
-API integration tests
-```
-
-Do not put scientific calculations in an endpoint with the intention of extracting them later.
-
-For algorithms:
-
-- Identify inputs, outputs, invariants, and required FITS capability first.
-- Keep algorithms deterministic and independently testable.
-- Reuse existing Core value types and `Result<T>`/error patterns.
-- For large numerical workloads, consider allocation behaviour, but only introduce spans, unmanaged memory, vectorisation, `stackalloc`, unsafe code, or similar techniques when there is a concrete measured benefit.
-- Keep rendering and wire-format concerns outside scientific algorithms.
-- If the scientific implementation does not exist, use the repository's existing `NotImplemented`/501 mechanism rather than inventing placeholder results.
-
-## Archive integrations
-
-Treat archive APIs as external contracts, not predictable URL schemes.
-
-For ESO, MAST, or future archives:
-
-1. Inspect the existing archive client and tests.
-2. Keep archive-specific wire DTOs in Infrastructure.
-3. Map external responses into shared application models.
-4. Discover real products through documented product/DataLink mechanisms.
-5. Keep large downloads separate from metadata/query operations.
-6. Preserve optional metadata when supplied; do not invent missing values.
-7. Add deterministic tests for response mapping and product selection.
-8. Never guess an endpoint or download URL from a plausible URL pattern.
-
-If an upstream contract for a capability is genuinely unknown, use the specification's `NotImplemented` approach instead of sending an unverified request.
-
-## API features
-
-Use the existing vertical-slice structure under `AstroLab.Api/Features`.
-
-For a new endpoint:
-
-1. Find the closest existing slice and follow its structure.
-2. Keep request/response DTOs at the API boundary.
-3. Use the established request validation pattern.
-4. Resolve Infrastructure dependencies through the existing DI/registration approach.
-5. Load or resolve external data in Infrastructure.
-6. Invoke Core for scientific/domain work.
-7. Map `Result<T>` to the API response.
-8. Add appropriate API integration coverage.
-
-If substantial scientific or data-processing logic starts accumulating in a handler, move it to the appropriate layer.
-
-## FITS, native code, and performance
-
-CFITSIO is isolated behind Infrastructure.
-
-When changing FITS/native code:
-
-- Inspect the existing native adapter before adding another P/Invoke surface.
-- Keep native handles, status codes, marshaling, and ownership inside Infrastructure.
-- Follow existing bindings for native integer types and platform-dependent C types.
-- Ensure native resources have deterministic ownership and disposal.
-- Keep pure FITS metadata interpretation in Core when it does not require I/O.
-- Keep ordinary developer builds independent of a locally installed native library; isolate native-library-dependent tests appropriately.
-
-For performance work:
-
-- Identify the actual hot path first.
-- Benchmark meaningful alternatives rather than relying on assumptions such as "LINQ is always slow".
-- Distinguish necessary result allocations from accidental intermediate allocations.
-- Prefer straightforward code until measurement demonstrates a problem.
-
-## Refactoring and existing code
-
-Before refactoring:
-
-- Understand why the current implementation is structured as it is.
-- Preserve behaviour unless the task explicitly changes it.
-- Prefer a small, coherent diff.
-- Do not include unrelated cleanup.
-- If existing code violates `spec.md`, correct the violation when relevant rather than copying it into new code.
-- When nearby implementations differ, use `spec.md` and the most recent established pattern to determine the intended approach.
-- Follow the method-ordering convention in `spec.md`; do not reorganise unrelated methods unnecessarily.
-
-## Testing and validation
-
-Use the smallest useful feedback loop first:
-
-```bash
-dotnet test src/AstroLab.Tests --filter "FullyQualifiedName~<relevant test>"
-```
-
-Then:
+## Commands
 
 ```bash
 dotnet build AstroLab.slnx
-dotnet test src/AstroLab.Tests
-```
-
-Run the API locally with:
-
-```bash
+dotnet test src/AstroLab.Tests --filter "FullyQualifiedName~<name>"   # smallest loop first
+dotnet test src/AstroLab.Tests                                        # then everything
 dotnet run --project src/AstroLab.Api
+npm run build                                                         # in web/: type-check and bundle
+docker compose up -d --build                                          # API :8080, web UI :3000
 ```
 
-The React SPA in `web/` consumes the API through its OpenAPI document, via a Vite dev proxy locally or nginx in Docker (`web/Dockerfile`, `web/nginx.conf.template`). When changing it, run `npm run build` in `web/` (type-check and bundle). When changing API contracts, remember that its generated endpoint forms depend on accurate OpenAPI metadata. `docker compose up -d --build` builds and starts both the API (`:8080`) and the web UI (`:3000`).
+Run the container too when native dependencies or deployment are touched. Compiling alone is not validation.
 
-When deployment or native dependencies are affected, also validate the container:
+## Layout
 
-```bash
-docker compose up -d
-```
+| Path | Contents |
+| --- | --- |
+| `src/AstroLab.Core` | Pure scientific logic: `Fits`, `Imaging`, `Photometry`, `Astrometry`, `Spectroscopy`, `TimeSeries`, `Sources`, `Catalogues`, `Result` |
+| `src/AstroLab.Infrastructure` | `Archives` (ESO, MAST), `Catalogues` (VizieR), `Fits` (CFITSIO adapter), `ImageRendering`, `Storage` |
+| `src/AstroLab.Api` | `Program.cs`, the two exception handlers, `Features/` (one folder per feature area, one per endpoint) |
+| `src/AstroLab.Tests` | `Core/`, `Infrastructure/`, `Features/`; see `.claude/rules/testing.md` |
+| `web/` | React SPA over the OpenAPI document (Vite proxy locally, nginx in Docker) |
+| `native/<rid>/`, `storage/` | Gitignored CFITSIO binaries and staged FITS files |
 
-Equivalently, without Compose:
+## Platform and tooling: non-negotiables
 
-```bash
-docker build -t astrolab-api .
-docker run -p 8080:8080 -v ./storage:/app/storage astrolab-api
-```
+- **.NET 10** (`net10.0`), C# 14, SDK-style projects, `.slnx` solution.
+- **Central Package Management.** A `PackageReference` never carries a `Version`; add a `PackageVersion` line to
+  `Directory.Packages.props`. Not yet in place: that file does not exist, so create it for all projects before
+  adding or changing a package. Never leave a package floating as a transitive dependency.
+- **Adding or changing a NuGet package.** Look up the latest stable version on nuget.org (or
+  `dotnet list package --outdated`); never use a version remembered from training data. Prefer the BCL or an
+  existing dependency. Keep third-party types out of public surfaces unless it is an intended boundary. A new
+  package still needs approval.
+- **Line endings are LF** (`.editorconfig`). `.gitattributes` still says CRLF; see "Existing code" below.
+- **DI:** native `Microsoft.Extensions.DependencyInjection` only.
+- **Serialisation:** `System.Text.Json`. Never Newtonsoft.Json.
+- **HTTP:** `IHttpClientFactory` and typed clients. Never a hand-constructed `HttpClient`.
+- **No data store.** Do not add a database, cache or queue without a decision.
 
-The test project uses xUnit v3 and Microsoft Testing Platform. Preserve the repository's existing xUnit/MTP configuration.
+## Detailed rules (`.claude/rules/`)
 
-For behavioural changes, prefer:
+A rules file with a `paths:` list loads when Claude reads or edits a matching file, not at session start;
+`security.md` has no `paths:` and loads every session. When planning or reviewing, read the relevant file
+explicitly. A more specific rule overrides a general one.
 
-1. focused tests,
-2. build,
-3. full test suite,
-4. additional integration/container validation when relevant.
+| File | Loads for | Covers |
+| --- | --- | --- |
+| `security.md` | every session | No own auth, secrets, no production actions |
+| `security-implementation.md` | `src/**/*.cs`, `appsettings*.json` | Logging, uploads, outbound calls, information leakage |
+| `coding-standards.md` | `src/**/*.cs`, `*.csproj`, `Directory.Build.props`, `.editorconfig` | C# conventions, records, async, configuration, comments |
+| `architecture.md` | `Api`, `Core`, `Infrastructure`, `web/` | FCIS layers, slices, DTOs, validation, visualisation |
+| `errors.md` | `Api`, `Core/Result`, `Infrastructure` | `Result<T>`, exceptions, problem+json, global handling |
+| `fits-and-native.md` | `Core/Fits`, `Core/TimeSeries`, `Core/Spectroscopy`, `Infrastructure/{Fits,Storage}`, `Api/Features/Fits` | Capability model, header bounds, CFITSIO ownership and marshaling |
+| `science-and-performance.md` | `Core`, `Infrastructure`, `Api/Features` | Scientific correctness, units, uncertainty, allocation and streaming |
+| `archives.md` | `Infrastructure/{Archives,Catalogues,Storage}`, `Api/Features/{Archives,Catalogues}` | ESO, MAST, VizieR contracts, downloads |
+| `testing.md` | `src/AstroLab.Tests/**` | Framework, what to cover, coverage, reporting |
+| `deployment.md` | `Dockerfile`, `docker-compose.yml`, `web/Dockerfile`, `native/**`, `storage/**` | Image, CFITSIO build, storage persistence |
 
-Do not consider compilation alone sufficient validation.
+`.claude/review-guidelines.md` is read by the review skills; it is not loaded automatically. Skills in
+`.claude/skills/` are workflows: use one when it clearly applies, and the rules win if they conflict.
 
-## Final review
+## Licensing: do not introduce these
 
-Before finishing:
+| Package | Rule |
+| --- | --- |
+| **AutoMapper** | Not used. Manual mapping. (Commercial from v15.0, and past versions have had vulnerabilities) |
+| **MediatR** | Not used. If it ever is, stay below v13.0 |
+| **FluentAssertions** | Not used. Commercial from 8.0.0. Use Shouldly |
 
-- Inspect the diff for unintended changes.
-- Re-read the relevant `spec.md` requirements.
-- Confirm the implementation follows the existing architecture and patterns.
-- Run the appropriate tests and broader validation where practical.
-- Check for unnecessary allocations, abstractions, dependencies, and complexity.
-- Confirm no placeholder or fake scientific behaviour was introduced.
-- Update `spec.md` and/or `CLAUDE.md` only when the change genuinely affects information owned by that file.
+If something appears to require a commercial version, raise it rather than upgrading.
+
+## Source control
+
+`main` is protected; never commit to it directly (branch first).
+
+**Ask before any git commit.** Staging and committing are not done without the developer's explicit approval of
+the commit and its message, even when the change itself was asked for.
+
+**Commit in multiple logical groups by feature or logic, not by technical layer.** Each commit carries one change
+a reviewer can read as a unit. Stage files per group with explicit paths, never `git add -A`.
+
+**Before raising a PR (`gh pr create`), run the `benefits-dotnet-review` skill on the branch diff against
+`origin/main`** and report its findings first. Fix or explicitly acknowledge anything High before creating the
+PR. Never use `benefits-dotnet-review-ci` locally. It lives in
+[`benifex/benefits-ai-ben`](https://github.com/benifex/benefits-ai-ben), not in this repo; if it is not listed,
+say so and run the `code-review` skill instead.
+
+## Repository-specific guardrails
+
+1. **A FITS file is not one type.** It can expose several capabilities. Detect them in Core, and gate each
+   analysis on the capability it needs (`fits-and-native.md`).
+2. **Never fabricate science.** No invented measurements, uncertainties, metadata or placeholder results. Use the
+   existing `NotImplemented` (501) result for a capability that does not exist.
+3. **Never guess an archive endpoint or download URL.** Use documented product mechanisms (`archives.md`).
+4. **Expected failures are `Result<T>`**, not exceptions (`errors.md`). Never add a per-feature failure mechanism.
+5. **Large data is streamed and owned deterministically.** No whole-file `byte[]`; native handles and buffers are
+   disposed in Infrastructure.
+6. **Do not scaffold speculatively.** Reuse the closest existing slice, type and pattern before adding an
+   abstraction, project, dependency or endpoint. An empty layer is dead code that still has to be reviewed.
+7. **Keep changes small and coherent.** Understand why code is structured as it is, preserve behaviour and public
+   contracts unless the task changes them, and do no unrelated cleanup.
+8. **Rules and code change together.** A change to documented architecture or conventions updates the owning rule
+   file in the same commit. `README.md` documents behaviour; the rules say how to build it.
+
+## Existing code
+
+Parts of the code predate these rules: primary constructors, `required`/`init` records (many records use a private
+constructor, `{ get; }` and `[JsonConstructor]`), interfaces in their own files, mostly `public` types,
+`WebApplicationFactory<Program>`, CRLF in `.gitattributes`, and style rules the build does not enforce yet
+(`EnforceCodeStyleInBuild` is off). Follow the rules in new and edited code and convert an old construct when you
+are already editing its file; never as a sweeping change. Where nearby code differs from a rule, the rule decides.
+
+## Before finishing
+
+Inspect the diff for unintended changes and against the rule files for the areas touched. Run the narrowest tests,
+then the full suite, then the build, and say what you ran and what you did not. Check for unnecessary allocations,
+abstractions, dependencies and comments, and confirm no placeholder scientific behaviour crept in.

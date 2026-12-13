@@ -7,21 +7,21 @@ description: Use when implementing or extending an AstroLab feature, especially 
 
 ## Purpose
 
-Implement features in a way that preserves the architecture and conventions defined by `spec.md` and operationalised by `CLAUDE.md`.
+Implement features in a way that preserves the architecture and conventions in `CLAUDE.md` and `.claude/rules/`.
 
-This is a workflow skill. It does not replace either document.
+This is a workflow skill. It does not replace them.
 
 ## Before Editing
 
 1. Read `CLAUDE.md`.
-2. Read only the relevant sections of `spec.md`; do not assume the specification from memory.
+2. Read the `.claude/rules/` files for the areas you will touch; do not assume the rules from memory.
 3. Inspect the existing implementation and tests for the closest analogous feature.
 4. Trace the current data/request flow through Core, Infrastructure, and API.
 5. Identify the smallest set of files that should change.
 6. Identify whether the requested behaviour already exists in another form.
 7. Do not create speculative abstractions, projects, interfaces, namespaces, or endpoints.
 
-If the existing code conflicts with the specification, identify the conflict before deciding whether it is in scope to correct.
+If the existing code conflicts with the rules, identify the conflict before deciding whether it is in scope to correct.
 
 ## Design Order
 
@@ -72,7 +72,7 @@ Use `Result<T>` for expected failures.
 
 Do not use exceptions for normal domain/application control flow.
 
-Follow the existing `Error` categories and HTTP mapping instead of inventing feature-specific mechanisms unless the specification requires one.
+Follow the existing `Error` categories and HTTP mapping instead of inventing feature-specific mechanisms unless the rules require one.
 
 ## FITS Features
 
@@ -142,9 +142,9 @@ After implementation:
 3. Run the full test suite where practical.
 4. Build the solution.
 5. Inspect the final diff.
-6. Check the diff against the applicable `spec.md` MUST requirements.
+6. Check the diff against the applicable rule files in `.claude/rules/`.
 7. Check for accidental public API changes.
 8. Check for unnecessary files, dependencies, abstractions, and comments.
-9. Update `spec.md` and `CLAUDE.md` if the implementation changes documented architecture or conventions.
+9. Update the owning rule file (and `CLAUDE.md` if needed) if the implementation changes documented architecture or conventions.
 
 Do not declare the task complete merely because the code compiles.

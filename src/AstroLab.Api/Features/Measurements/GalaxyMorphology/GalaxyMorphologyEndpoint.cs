@@ -7,7 +7,7 @@ namespace AstroLab.Api.Features.Measurements.GalaxyMorphology;
 /// Estimates a galaxy's size, ellipticity, and coarse morphological type from the detected source
 /// nearest a requested pixel position in a staged image, using a concentration-index proxy for a
 /// Sersic profile fit (see <c>GalaxyMorphologyAnalyzer</c>). The response is always a model-derived
-/// estimate, never a direct measurement (see spec.md §6.5).
+/// estimate, never a direct measurement.
 /// </summary>
 public static class GalaxyMorphologyEndpoint
 {

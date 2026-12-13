@@ -8,7 +8,7 @@ namespace AstroLab.Infrastructure.Storage;
 /// Encodes a 2D float32 pixel array as a minimal, single-HDU FITS file (<c>SIMPLE</c>/
 /// <c>BITPIX</c>/<c>NAXIS</c>/<c>NAXIS1</c>/<c>NAXIS2</c> only) so a derived image — such as a
 /// stacked composite — can be staged and re-read through the same <see cref="FitsDatasetReader"/>
-/// pipeline as an uploaded file. Per spec.md §5.1, FITS read/write round-trip preservation is not
+/// pipeline as an uploaded file. FITS read/write round-trip preservation is not
 /// a repository-wide requirement: this writer deliberately preserves only pixel dimensions and
 /// values. No WCS, provenance, or other source metadata is carried over from the input frames.
 /// </summary>

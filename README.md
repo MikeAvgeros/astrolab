@@ -42,7 +42,7 @@ The API currently supports:
 
 The project is intended to bridge the gap between **raw astronomical observations** and the kinds of measurements an astronomer would normally perform when analysing those observations.
 
-The architecture is documented in [`spec.md`](spec.md) and [`CLAUDE.md`](CLAUDE.md). This README focuses on **using AstroLab and understanding what the API does**.
+The architecture and engineering rules are documented in [`CLAUDE.md`](CLAUDE.md) and [`.claude/rules/`](.claude/rules/). This README focuses on **using AstroLab and understanding what the API does**.
 
 ---
 
@@ -2316,7 +2316,7 @@ Two lifecycles to keep distinct:
 - **Container lifecycle** — `docker compose up` / `down`, image rebuilds, container recreation. Ephemeral by design.
 - **Host storage lifecycle** — the `storage/` directory. Deleting it **does** delete the persisted FITS data, independently of the container. Back up `storage/` like any other important data directory if its contents matter.
 
-FITS files are intentionally not stored in PostgreSQL, another database, or S3/object storage — see [`spec.md` §5.4](spec.md#54-persistent-storage-and-deployment).
+FITS files are intentionally not stored in PostgreSQL, another database, or S3/object storage — see [`.claude/rules/deployment.md`](.claude/rules/deployment.md).
 
 ---
 
@@ -2528,19 +2528,15 @@ cd web && npm install && npm run dev
 
 # Project Documentation
 
-The repository contains three complementary sources of documentation:
+The repository contains two complementary sources of documentation:
 
 ### `README.md`
 
 Practical documentation for understanding and using the running AstroLab API.
 
-### `spec.md`
+### `CLAUDE.md` and `.claude/`
 
-The authoritative engineering and architectural specification. It defines the project's requirements, coding standards, architectural constraints, implementation patterns, and testing requirements.
-
-### `CLAUDE.md`
-
-Development guidance for AI coding agents working within the repository. It complements `spec.md` rather than duplicating it.
+Engineering guidance for AI coding agents and developers. `CLAUDE.md` is the short entry point (commands, layout, non-negotiables, source control). `.claude/rules/` holds the detailed rules by topic: architecture, coding standards, errors, FITS and native code, scientific correctness, archives, testing, security and deployment. `.claude/skills/` holds the workflows.
 
 ---
 

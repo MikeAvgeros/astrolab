@@ -15,7 +15,7 @@ namespace AstroLab.Tests.Features;
 /// Covers the <c>/api/archives/search</c> and <c>/api/archives/download</c> endpoints' happy paths
 /// end-to-end through the real API host, with <see cref="IEsoArchiveClient"/>/
 /// <see cref="IMastArchiveClient"/> replaced by test doubles so no real ESO/MAST network call is
-/// made (per spec.md §7.4, API tests must not require external archive services).
+/// made (API tests must not require external archive services; see <c>.claude/rules/testing.md</c>).
 /// </summary>
 public sealed class ArchiveWorkflowTests : IClassFixture<ApiFactory>
 {

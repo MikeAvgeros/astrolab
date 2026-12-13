@@ -1,4 +1,9 @@
-# Refactoring Skill
+---
+name: refactoring
+description: Use when improving the structure, readability, maintainability or design of existing AstroLab code without intentionally changing its observable behaviour.
+---
+
+# AstroLab Refactoring
 
 ## Purpose
 
@@ -13,7 +18,7 @@ Refactoring is not an excuse to redesign the system, introduce speculative abstr
 Before changing code:
 
 1. Read `CLAUDE.md`.
-2. Read the relevant sections of `spec.md`.
+2. Read the `.claude/rules/` files for the areas involved.
 3. Inspect the target implementation completely enough to understand its responsibilities.
 4. Inspect directly related interfaces, models, callers, tests, and analogous implementations.
 5. Identify the current behaviour that must be preserved.
@@ -79,7 +84,7 @@ Do not add interfaces, factories, services, helper classes, generic frameworks, 
 
 ### 5. Respect AstroLab architecture
 
-Refactoring MUST continue to follow the architecture defined by `spec.md` and `CLAUDE.md`.
+Refactoring MUST continue to follow the architecture in `CLAUDE.md` and `.claude/rules/architecture.md`.
 
 In particular:
 
@@ -174,7 +179,7 @@ Before finishing, check:
 - Did the change accidentally alter error, cancellation, disposal, streaming, FITS, or scientific behaviour?
 - Did it introduce unnecessary allocations or complexity?
 - Are there unrelated changes that should be removed?
-- Does the result comply with `CLAUDE.md` and `spec.md`?
+- Does the result comply with `CLAUDE.md` and the applicable rule files?
 
 ## Anti-patterns
 

@@ -7,7 +7,7 @@ description: Use when reviewing or optimising AstroLab performance, allocations,
 
 ## Purpose
 
-Improve performance where it matters while preserving scientific correctness and maintainability.
+Improve performance where it matters while preserving scientific correctness and maintainability. Read `.claude/review-guidelines.md` and `.claude/rules/science-and-performance.md` first.
 
 The project is allocation-conscious, especially for Core hot data-processing paths, but performance rules must be applied to the actual workload rather than mechanically.
 

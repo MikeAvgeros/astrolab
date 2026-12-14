@@ -1,9 +1,7 @@
 # CLAUDE.md — astrolab
 
 Conventions and guardrails for this repository. The detailed rules are in `.claude/rules/`, each fact in one
-owning file; there is no separate specification document. General C#, security and source-control rules were
-aligned to `workbench-bff-api-com` `main` @ `6b2a3a7`; where they conflicted, workbench won, except the test
-framework: astrolab deliberately stays on xUnit v3, not NUnit. Update this when they are re-synced. [`README.md`](README.md) documents the running API.
+owning file; there is no separate specification document. Update this when they are re-synced. [`README.md`](README.md) documents the running API.
 
 ## What this is
 
@@ -99,12 +97,6 @@ the commit and its message, even when the change itself was asked for.
 
 **Commit in multiple logical groups by feature or logic, not by technical layer.** Each commit carries one change
 a reviewer can read as a unit. Stage files per group with explicit paths, never `git add -A`.
-
-**Before raising a PR (`gh pr create`), run the `benefits-dotnet-review` skill on the branch diff against
-`origin/main`** and report its findings first. Fix or explicitly acknowledge anything High before creating the
-PR. Never use `benefits-dotnet-review-ci` locally. It lives in
-[`benifex/benefits-ai-ben`](https://github.com/benifex/benefits-ai-ben), not in this repo; if it is not listed,
-say so and run the `code-review` skill instead.
 
 ## Repository-specific guardrails
 

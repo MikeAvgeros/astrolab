@@ -3,7 +3,7 @@ using AstroLab.Core.Astrometry;
 
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record WcsValidationResponse
+internal sealed record WcsValidationResponse
 {
     private WcsValidationResponse(
         string fileId, bool isValid, bool isInvertible, double determinant, double skewDegrees,

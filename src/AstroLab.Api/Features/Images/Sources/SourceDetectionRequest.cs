@@ -2,7 +2,7 @@ using AstroLab.Core.Sources;
 
 namespace AstroLab.Api.Features.Images.Sources;
 
-public sealed record SourceDetectionRequest
+internal sealed record SourceDetectionRequest
 {
     private SourceDetectionRequest(
         double thresholdSigma = SourceDetector.DefaultThresholdSigma,

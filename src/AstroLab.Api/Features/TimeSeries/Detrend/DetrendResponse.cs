@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.TimeSeries.Detrend;
 
-public sealed record DetrendResponse
+internal sealed record DetrendResponse
 {
     private DetrendResponse(string fileId, ImmutableList<double> time, ImmutableList<double> detrendedFlux)
     {

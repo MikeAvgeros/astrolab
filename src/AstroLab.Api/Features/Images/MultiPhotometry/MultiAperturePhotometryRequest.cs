@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.MultiPhotometry;
 
-public sealed record MultiAperturePhotometryRequest
+internal sealed record MultiAperturePhotometryRequest
 {
     internal const double DefaultApertureRadius = 5.0;
     internal const double DefaultAnnulusInnerRadius = 8.0;

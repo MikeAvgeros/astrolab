@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Result;
 using AstroLab.Core.Sources;
@@ -16,7 +16,10 @@ internal sealed class AlignEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/align", AlignImagesAsync)
-            .WithSummary("Computes the geometric transform to register one staged image onto another's pixel grid.");
+            .WithName("AlignImages")
+            .WithSummary("Computes the geometric transform to register one staged image onto another's pixel grid.")
+            .Produces<ImageAlignResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> AlignImagesAsync(ImageAlignRequest request, FitsDatasetReader datasetReader, CancellationToken cancellationToken)

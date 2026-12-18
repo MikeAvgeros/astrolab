@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.TimeSeries.LightCurve;
@@ -9,7 +9,10 @@ internal sealed class LightCurveEndpoint : IApiEndpoint<MapTimeSeriesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/light-curve", GetLightCurveAsync)
-            .WithSummary("Extracts a light curve (flux vs. time) from a staged time-series FITS table.");
+            .WithName("GetLightCurve")
+            .WithSummary("Extracts a light curve (flux vs. time) from a staged time-series FITS table.")
+            .Produces<LightCurveResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> GetLightCurveAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)

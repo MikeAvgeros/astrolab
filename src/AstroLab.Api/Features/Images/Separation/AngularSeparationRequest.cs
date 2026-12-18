@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Separation;
 
-public sealed record AngularSeparationRequest
+internal sealed record AngularSeparationRequest
 {
     private AngularSeparationRequest(double firstPixelX, double firstPixelY, double secondPixelX, double secondPixelY)
     {

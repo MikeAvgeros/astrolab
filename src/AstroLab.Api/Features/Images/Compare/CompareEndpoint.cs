@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Storage;
@@ -11,7 +11,10 @@ internal sealed class CompareEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/compare", CompareImagesAsync)
-            .WithSummary("Compares and differences two staged images.");
+            .WithName("CompareImages")
+            .WithSummary("Compares and differences two staged images.")
+            .Produces<ImageCompareResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> CompareImagesAsync(ImageCompareRequest request, FitsDatasetReader datasetReader, CancellationToken cancellationToken)

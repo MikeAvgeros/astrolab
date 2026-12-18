@@ -2,7 +2,7 @@ using AstroLab.Core.Imaging;
 
 namespace AstroLab.Api.Features.Images.Histogram;
 
-public sealed record HistogramRequest
+internal sealed record HistogramRequest
 {
     private HistogramRequest(int binCount = ImageStatistics.DefaultDisplayHistogramBinCount)
     {

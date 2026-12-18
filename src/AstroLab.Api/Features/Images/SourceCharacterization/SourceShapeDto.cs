@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.SourceCharacterization;
 
-public sealed record SourceShapeDto
+internal sealed record SourceShapeDto
 {
     private SourceShapeDto(int sourceId, double semiMajorAxisPixels, double semiMinorAxisPixels, double ellipticity, double positionAngleDegrees)
     {

@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Sources;
 using AstroLab.Infrastructure.Storage;
@@ -12,7 +12,10 @@ internal sealed class SourcesEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/sources", DetectSourcesAsync)
-            .WithSummary("Detects candidate point sources in the primary image HDU, reporting RA/Dec where the file carries a usable WCS.");
+            .WithName("DetectImageSources")
+            .WithSummary("Detects candidate point sources in the primary image HDU, reporting RA/Dec where the file carries a usable WCS.")
+            .Produces<SourceDetectionResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> DetectSourcesAsync(

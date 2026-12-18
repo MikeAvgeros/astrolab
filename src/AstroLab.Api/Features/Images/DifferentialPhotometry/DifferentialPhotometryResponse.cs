@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.DifferentialPhotometry;
 
-public sealed record DifferentialPhotometryResponse
+internal sealed record DifferentialPhotometryResponse
 {
     private DifferentialPhotometryResponse(
         string fileId, double targetMagnitude, double comparisonMagnitude, double differentialMagnitude, double uncertainty,

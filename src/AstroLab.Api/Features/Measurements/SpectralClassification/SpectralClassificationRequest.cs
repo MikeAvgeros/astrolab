@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Measurements.SpectralClassification;
 
-public sealed record SpectralClassificationRequest
+internal sealed record SpectralClassificationRequest
 {
     private SpectralClassificationRequest(double? significanceThreshold)
     {

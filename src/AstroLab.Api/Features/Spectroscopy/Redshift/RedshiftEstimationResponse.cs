@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Spectroscopy.Redshift;
 
-public sealed record RedshiftEstimationResponse
+internal sealed record RedshiftEstimationResponse
 {
     private RedshiftEstimationResponse(string fileId, double redshift, double? uncertainty, string method)
     {

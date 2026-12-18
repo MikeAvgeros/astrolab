@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record WorldCoordinateResponse
+internal sealed record WorldCoordinateResponse
 {
     private WorldCoordinateResponse(string fileId, double rightAscension, double declination)
     {

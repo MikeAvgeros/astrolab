@@ -2,7 +2,7 @@ using AstroLab.Core.Spectroscopy;
 
 namespace AstroLab.Api.Features.Spectroscopy.Lines;
 
-public sealed record LineDetectionRequest
+internal sealed record LineDetectionRequest
 {
     private LineDetectionRequest(double? significanceThreshold, double[]? dispersionCoefficients, int continuumWindowBins)
     {

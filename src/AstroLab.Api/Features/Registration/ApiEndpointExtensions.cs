@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace AstroLab.Api.Features.Infrastructure;
+namespace AstroLab.Api.Features.Registration;
 
 /// <summary>Finds every <see cref="IApiEndpoint"/> and maps it, so a new endpoint is not registered by hand.</summary>
 internal static class ApiEndpointExtensions

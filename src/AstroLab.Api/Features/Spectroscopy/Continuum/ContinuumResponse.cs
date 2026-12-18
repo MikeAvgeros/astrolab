@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Spectroscopy.Continuum;
 
-public sealed record ContinuumResponse
+internal sealed record ContinuumResponse
 {
     private ContinuumResponse(
         string fileId,

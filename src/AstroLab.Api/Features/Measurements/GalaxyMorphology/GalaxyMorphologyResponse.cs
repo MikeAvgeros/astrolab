@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Measurements.GalaxyMorphology;
 
-public sealed record GalaxyMorphologyResponse
+internal sealed record GalaxyMorphologyResponse
 {
     private GalaxyMorphologyResponse(
         string fileId, double? effectiveRadiusPixels, double ellipticity, string estimatedMorphologicalType,

@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Photometry;
 using AstroLab.Core.Sources;
@@ -13,7 +13,10 @@ internal sealed class MultiPhotometryEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/photometry/sources", MeasureAllSourcesAsync)
-            .WithSummary("Measures aperture flux, instrumental magnitude, and uncertainty for every detected source in a staged image.");
+            .WithName("MeasureImageSourcesPhotometry")
+            .WithSummary("Measures aperture flux, instrumental magnitude, and uncertainty for every detected source in a staged image.")
+            .Produces<MultiAperturePhotometryResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> MeasureAllSourcesAsync(

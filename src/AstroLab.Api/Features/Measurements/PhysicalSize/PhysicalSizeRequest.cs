@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Measurements.PhysicalSize;
 
-public sealed record PhysicalSizeRequest
+internal sealed record PhysicalSizeRequest
 {
     private PhysicalSizeRequest(double angularSizeArcsec, double distanceParsecs)
     {

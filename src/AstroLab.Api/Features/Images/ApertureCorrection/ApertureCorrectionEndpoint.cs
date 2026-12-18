@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Images.ApertureCorrection;
@@ -9,7 +9,10 @@ internal sealed class ApertureCorrectionEndpoint : IApiEndpoint<MapImagesEndpoin
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/photometry/aperture-correction", ApplyApertureCorrectionAsync)
-            .WithSummary("Applies an aperture correction to a measured flux and propagates uncertainty where available.");
+            .WithName("ApplyImageApertureCorrection")
+            .WithSummary("Applies an aperture correction to a measured flux and propagates uncertainty where available.")
+            .Produces<ApertureCorrectionResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> ApplyApertureCorrectionAsync(

@@ -2,7 +2,7 @@ using AstroLab.Infrastructure.Archives;
 
 namespace AstroLab.Api.Features.Archives.Download;
 
-public sealed record DownloadResponse
+internal sealed record DownloadResponse
 {
     private DownloadResponse(string fileId, ArchiveSource archive, long sizeBytes)
     {

@@ -3,7 +3,7 @@ using AstroLab.Infrastructure.Catalogues;
 
 namespace AstroLab.Api.Features.Catalogues.Query;
 
-public sealed record CatalogueQueryResponse
+internal sealed record CatalogueQueryResponse
 {
     private CatalogueQueryResponse(string catalogueId, ImmutableList<CatalogueEntryDto> entries)
     {

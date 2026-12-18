@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Fits;
 using AstroLab.Core.Result;
 using AstroLab.Core.Spectroscopy;
@@ -16,7 +16,10 @@ internal sealed class CompareEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/compare", CompareSpectraAsync)
-            .WithSummary("Compares two staged spectra via cross-correlation, flux ratio, and flux difference.");
+            .WithName("CompareSpectra")
+            .WithSummary("Compares two staged spectra via cross-correlation, flux ratio, and flux difference.")
+            .Produces<SpectrumCompareResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> CompareSpectraAsync(

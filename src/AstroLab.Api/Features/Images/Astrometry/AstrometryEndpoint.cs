@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Storage;
@@ -12,28 +12,52 @@ internal sealed class AstrometryEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/astrometry/wcs", GetWcsAsync)
-            .WithSummary("Reports the WCS solution (coordinate system, projection, reference pixel/coordinates, pixel scale, rotation) for a staged image.");
+            .WithName("GetWcs")
+            .WithSummary("Reports the WCS solution (coordinate system, projection, reference pixel/coordinates, pixel scale, rotation) for a staged image.")
+            .Produces<WcsMetadataResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
 
         app.MapGet("/{fileId}/astrometry/pixel-to-world", ConvertPixelToWorldAsync)
-            .WithSummary("Converts a pixel position to world (RA/Dec) coordinates via the image's WCS.");
+            .WithName("ConvertPixelToWorld")
+            .WithSummary("Converts a pixel position to world (RA/Dec) coordinates via the image's WCS.")
+            .Produces<WorldCoordinateResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
 
         app.MapGet("/{fileId}/astrometry/world-to-pixel", ConvertWorldToPixelAsync)
-            .WithSummary("Converts world (RA/Dec) coordinates to a pixel position via the image's WCS.");
+            .WithName("ConvertWorldToPixel")
+            .WithSummary("Converts world (RA/Dec) coordinates to a pixel position via the image's WCS.")
+            .Produces<PixelCoordinateResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
 
         app.MapGet("/{fileId}/astrometry/pixel-scale", GetPixelScaleAsync)
-            .WithSummary("Reports the angular pixel scale (arcsec/pixel and degrees/pixel, per axis) derived from the image's WCS.");
+            .WithName("GetPixelScale")
+            .WithSummary("Reports the angular pixel scale (arcsec/pixel and degrees/pixel, per axis) derived from the image's WCS.")
+            .Produces<PixelScaleResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
 
         app.MapGet("/{fileId}/astrometry/orientation", GetOrientationAsync)
-            .WithSummary("Reports the image's position angle relative to celestial north, and whether it is mirrored, derived from the image's WCS.");
+            .WithName("GetOrientation")
+            .WithSummary("Reports the image's position angle relative to celestial north, and whether it is mirrored, derived from the image's WCS.")
+            .Produces<OrientationResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
 
         app.MapPost("/{fileId}/astrometry/pixel-to-world", ConvertPixelToWorldBatchAsync)
-            .WithSummary("Converts multiple pixel positions to world (RA/Dec) coordinates in one request.");
+            .WithName("ConvertPixelToWorldBatch")
+            .WithSummary("Converts multiple pixel positions to world (RA/Dec) coordinates in one request.")
+            .Produces<PixelToWorldBatchResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
 
         app.MapPost("/{fileId}/astrometry/world-to-pixel", ConvertWorldToPixelBatchAsync)
-            .WithSummary("Converts multiple world (RA/Dec) coordinates to pixel positions in one request.");
+            .WithName("ConvertWorldToPixelBatch")
+            .WithSummary("Converts multiple world (RA/Dec) coordinates to pixel positions in one request.")
+            .Produces<WorldToPixelBatchResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
 
         app.MapGet("/{fileId}/astrometry/validate", ValidateWcsAsync)
-            .WithSummary("Validates the image's WCS solution: invertibility, axis orthogonality, pixel-scale symmetry, and pixel-to-world-to-pixel round-trip consistency.");
+            .WithName("ValidateWcs")
+            .WithSummary("Validates the image's WCS solution: invertibility, axis orthogonality, pixel-scale symmetry, and pixel-to-world-to-pixel round-trip consistency.")
+            .Produces<WcsValidationResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> GetWcsAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -171,7 +195,12 @@ internal sealed class AstrometryEndpoint : IApiEndpoint<MapImagesEndpoints>
             return wcsResult.Error.ToProblem();
         }
 
-        var (width, height) = hdu.Image!.Value.Resolve2DDimensions();
+        if (hdu.Image is not { } image)
+        {
+            return Error.Validation("fits.data.no_image", "The file does not contain an HDU with pixel data.").ToProblem();
+        }
+
+        var (width, height) = image.Resolve2DDimensions();
 
         var reportResult = WcsValidator.Validate(wcsResult.Value, width, height);
 

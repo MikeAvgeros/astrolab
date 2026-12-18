@@ -50,6 +50,53 @@ public sealed class ExceptionHandlingTests : IClassFixture<ApiFactory>
         Assert.Equal("invalid_request", body.GetProperty("title").GetString());
     }
 
+    [Fact]
+    public async Task InvalidPostBody_DoesNotEchoTheSubmittedValue()
+    {
+        var fileId = await UploadAsync();
+
+        var request = new
+        {
+            CenterX = 0.5,
+            CenterY = 0.5,
+            ApertureRadius = -7.25,
+            AnnulusInnerRadius = 1.0,
+            AnnulusOuterRadius = 1.8,
+        };
+
+        var response = await _client.PostAsJsonAsync($"/api/images/{fileId}/photometry/aperture", request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("7.25", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task PostBodyMissingARequiredProperty_ReturnsBadRequest()
+    {
+        var fileId = await UploadAsync();
+
+        var request = new { CenterY = 0.5, ApertureRadius = 1.0, AnnulusInnerRadius = 2.0, AnnulusOuterRadius = 3.0 };
+
+        var response = await _client.PostAsJsonAsync($"/api/images/{fileId}/photometry/aperture", request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal("invalid_request", body.GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public async Task DownloadWithoutAnArchive_ReturnsBadRequest()
+    {
+        var response = await _client.PostAsJsonAsync("/api/archives/download", new { DatasetId = "any" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     private async Task<string> UploadAsync()
     {
         using var content = new ByteArrayContent(SyntheticFits.SmallGradientImage());
@@ -66,11 +113,11 @@ public sealed class ExceptionHandlingTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task RequestValidationExceptionHandler_ArgumentException_ReturnsBadRequestWithMessage()
+    public async Task RequestValidationExceptionHandler_ArgumentException_ReturnsBadRequestWithFixedText()
     {
         var handler = new RequestValidationExceptionHandler();
 
-        var argumentException = new ArgumentOutOfRangeException("apertureRadius", "Aperture radius must be positive.");
+        var argumentException = new ArgumentOutOfRangeException("apertureRadius", "Aperture radius must be positive, got -7.25.");
 
         var (handled, context) = await InvokeAsync(handler.TryHandleAsync, argumentException);
 
@@ -80,15 +127,31 @@ public sealed class ExceptionHandlingTests : IClassFixture<ApiFactory>
         var body = await ReadBodyAsync(context);
 
         Assert.Equal("invalid_request", body.GetProperty("title").GetString());
-        Assert.Contains("Aperture radius must be positive", body.GetProperty("detail").GetString());
+        Assert.Equal("The value of 'apertureRadius' is invalid.", body.GetProperty("detail").GetString());
+        Assert.DoesNotContain("-7.25", body.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task RequestValidationExceptionHandler_BadHttpRequestException_ReturnsBadRequestWithMessage()
+    public async Task RequestValidationExceptionHandler_ArgumentExceptionWithoutParameterName_ReturnsGenericDetail()
     {
         var handler = new RequestValidationExceptionHandler();
 
-        var badHttpRequestException = new BadHttpRequestException("Required parameter \"ArchiveSource archive\" was not provided from query string.");
+        var (handled, context) = await InvokeAsync(handler.TryHandleAsync, new ArgumentException("secret value 42"));
+
+        Assert.True(handled);
+
+        var body = await ReadBodyAsync(context);
+
+        Assert.Equal("The request is invalid.", body.GetProperty("detail").GetString());
+        Assert.DoesNotContain("42", body.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RequestValidationExceptionHandler_BadHttpRequestException_ReturnsBadRequestWithFixedText()
+    {
+        var handler = new RequestValidationExceptionHandler();
+
+        var badHttpRequestException = new BadHttpRequestException("Failed to bind parameter \"double pixelX\" from \"abc\".");
 
         var (handled, context) = await InvokeAsync(handler.TryHandleAsync, badHttpRequestException);
 
@@ -98,7 +161,8 @@ public sealed class ExceptionHandlingTests : IClassFixture<ApiFactory>
         var body = await ReadBodyAsync(context);
 
         Assert.Equal("invalid_request", body.GetProperty("title").GetString());
-        Assert.Contains("ArchiveSource archive", body.GetProperty("detail").GetString());
+        Assert.Equal("The request could not be read.", body.GetProperty("detail").GetString());
+        Assert.DoesNotContain("abc", body.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]

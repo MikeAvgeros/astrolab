@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Storage;
@@ -12,7 +12,10 @@ internal sealed class FootprintEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/astrometry/footprint", GetFootprintAsync)
-            .WithSummary("Reports the sky footprint (corner RA/Dec) of a staged image.");
+            .WithName("GetImageFootprint")
+            .WithSummary("Reports the sky footprint (corner RA/Dec) of a staged image.")
+            .Produces<ImageFootprintResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> GetFootprintAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)

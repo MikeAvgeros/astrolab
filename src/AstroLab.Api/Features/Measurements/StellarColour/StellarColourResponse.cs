@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Measurements.StellarColour;
 
-public sealed record StellarColourResponse
+internal sealed record StellarColourResponse
 {
     private StellarColourResponse(
         string fileId, string comparisonFileId,

@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Spectroscopy.Continuum;
 
-public sealed record ContinuumRequest
+internal sealed record ContinuumRequest
 {
     [JsonConstructor]
     private ContinuumRequest(

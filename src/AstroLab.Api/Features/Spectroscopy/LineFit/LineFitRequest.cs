@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Spectroscopy.LineFit;
 
-public sealed record LineFitRequest
+internal sealed record LineFitRequest
 {
     [JsonConstructor]
     private LineFitRequest(

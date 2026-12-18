@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Images.Contours;
 
-public sealed record ContourLevelDto
+internal sealed record ContourLevelDto
 {
     private ContourLevelDto(double level, ImmutableList<ImmutableList<ContourPointDto>> polylines)
     {

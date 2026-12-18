@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Measurements.RadialVelocity;
 
-public sealed record RadialVelocityResponse
+internal sealed record RadialVelocityResponse
 {
     private RadialVelocityResponse(string fileId, double radialVelocityKmPerSec, string method)
     {

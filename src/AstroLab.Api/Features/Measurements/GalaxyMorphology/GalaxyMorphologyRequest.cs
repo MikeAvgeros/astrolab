@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Measurements.GalaxyMorphology;
 
-public sealed record GalaxyMorphologyRequest
+internal sealed record GalaxyMorphologyRequest
 {
     private GalaxyMorphologyRequest(double centerX, double centerY)
     {

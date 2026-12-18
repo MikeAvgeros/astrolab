@@ -4,7 +4,7 @@ using AstroLab.Core.Spectroscopy;
 
 namespace AstroLab.Api.Features.Spectroscopy.Extract;
 
-public sealed record SpectrumExtractionRequest
+internal sealed record SpectrumExtractionRequest
 {
     [JsonConstructor]
     private SpectrumExtractionRequest(DispersionAxis axis, ImmutableList<double> traceCenters, double apertureHalfWidth, ImmutableList<double>? dispersionCoefficients = null)

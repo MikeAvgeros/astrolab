@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Infrastructure.Catalogues;
 
 namespace AstroLab.Api.Features.Catalogues.Query;
@@ -9,7 +9,10 @@ internal sealed class QueryEndpoint : IApiEndpoint<MapCataloguesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/query", QueryCatalogueAsync)
-            .WithSummary("Cone-searches an external astronomical catalogue via VizieR's TAP service.");
+            .WithName("QueryCatalogue")
+            .WithSummary("Cone-searches an external astronomical catalogue via VizieR's TAP service.")
+            .Produces<CatalogueQueryResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status502BadGateway);
     }
 
     private static async Task<IResult> QueryCatalogueAsync(

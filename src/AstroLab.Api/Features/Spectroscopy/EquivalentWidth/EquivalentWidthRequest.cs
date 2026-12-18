@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Spectroscopy.EquivalentWidth;
 
-public sealed record EquivalentWidthRequest
+internal sealed record EquivalentWidthRequest
 {
     [JsonConstructor]
     private EquivalentWidthRequest(double minWavelength, double maxWavelength)

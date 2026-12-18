@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Photometry;
 
 namespace AstroLab.Api.Features.Measurements.StellarTemperature;
@@ -13,7 +13,10 @@ internal sealed class StellarTemperatureEndpoint : IApiEndpoint<MapMeasurementsE
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/stellar-temperature", EstimateTemperature)
-            .WithSummary("Estimates a star's effective temperature from a colour index.");
+            .WithName("EstimateStellarTemperature")
+            .WithSummary("Estimates a star's effective temperature from a colour index.")
+            .Produces<StellarTemperatureResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest);
     }
 
     private static IResult EstimateTemperature(double colourIndex)

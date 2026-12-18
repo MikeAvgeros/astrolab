@@ -1,5 +1,6 @@
 using AstroLab.Core.Fits;
 using AstroLab.Infrastructure.Storage;
+using Microsoft.Extensions.Options;
 
 namespace AstroLab.Tests.Infrastructure;
 
@@ -62,5 +63,50 @@ public class FitsImageWriterTests
     public void WriteFloatImage_OnNonPositiveDimensions_ThrowsArgumentOutOfRangeException(int width, int height)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => FitsImageWriter.WriteFloatImage([], width, height));
+    }
+
+    [Fact]
+    public async Task StageFloatImageAsync_StoresTheSameBytesAsWriteFloatImageAsync()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "astrolab-writer-" + Guid.NewGuid().ToString("N"));
+
+        try
+        {
+            var store = new LocalFileStore(Options.Create(new LocalFileStoreOptions { RootPath = root }));
+
+            // Larger than the pipe's pause threshold, so the producer really waits on the consumer.
+            var pixels = Enumerable.Range(0, 200 * 200).Select(i => (float)i).ToArray();
+
+            var result = await FitsImageWriter.StageFloatImageAsync(store, "staged.fits", pixels, width: 200, height: 200);
+
+            Assert.True(result.IsSuccess);
+
+            var expected = FitsImageWriter.WriteFloatImage(pixels, width: 200, height: 200);
+
+            Assert.Equal(expected.Length, result.Value.SizeBytes);
+
+            Assert.Equal(expected, await File.ReadAllBytesAsync(store.ResolvePath("staged.fits").Value));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task StageFloatImageAsync_OnMismatchedPixelCount_ThrowsBeforeWritingAnything()
+    {
+        var store = new LocalFileStore(Options.Create(new LocalFileStoreOptions
+        {
+            RootPath = Path.Combine(Path.GetTempPath(), "astrolab-writer-" + Guid.NewGuid().ToString("N")),
+        }));
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => FitsImageWriter.StageFloatImageAsync(store, "bad.fits", new float[3], width: 2, height: 2));
+
+        Assert.False(store.Exists("bad.fits"));
     }
 }

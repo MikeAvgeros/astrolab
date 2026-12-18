@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Cutout;
 
-public sealed record CutoutRequest
+internal sealed record CutoutRequest
 {
     private CutoutRequest(
         int? x, int? y, int? width, int? height,

@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Infrastructure.Archives;
 
 namespace AstroLab.Api.Features.Archives.Search;
@@ -9,7 +9,10 @@ internal sealed class SearchEndpoint : IApiEndpoint<MapArchivesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/search", SearchAsync)
-            .WithSummary("Searches an upstream archive's observation catalogue.");
+            .WithName("SearchArchiveObservations")
+            .WithSummary("Searches an upstream archive's observation catalogue.")
+            .Produces<ObservationSearchResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status502BadGateway);
     }
 
     private static async Task<IResult> SearchAsync(

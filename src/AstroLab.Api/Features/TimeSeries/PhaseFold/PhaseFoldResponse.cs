@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.TimeSeries.PhaseFold;
 
-public sealed record PhaseFoldResponse
+internal sealed record PhaseFoldResponse
 {
     private PhaseFoldResponse(string fileId, ImmutableList<double> time, ImmutableList<double> phase, ImmutableList<double> flux)
     {

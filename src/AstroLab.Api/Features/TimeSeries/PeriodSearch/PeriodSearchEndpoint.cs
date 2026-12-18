@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.TimeSeries;
 using AstroLab.Infrastructure.Storage;
 
@@ -10,7 +10,10 @@ internal sealed class PeriodSearchEndpoint : IApiEndpoint<MapTimeSeriesEndpoints
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/period-search", SearchForPeriodAsync)
-            .WithSummary("Searches a light curve for periodic signals using a Lomb-Scargle periodogram.");
+            .WithName("SearchLightCurvePeriod")
+            .WithSummary("Searches a light curve for periodic signals using a Lomb-Scargle periodogram.")
+            .Produces<PeriodSearchResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> SearchForPeriodAsync(

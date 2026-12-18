@@ -2,7 +2,7 @@ using AstroLab.Infrastructure.Archives;
 
 namespace AstroLab.Api.Features.Archives.Search;
 
-public sealed record ObservationSearchRequest
+internal sealed record ObservationSearchRequest
 {
     internal const int DefaultMaxResults = 50;
     internal const int MaxResultsLimit = 10_000;

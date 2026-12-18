@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Spectroscopy.Compare;
 
-public sealed record SpectrumCompareRequest
+internal sealed record SpectrumCompareRequest
 {
     [JsonConstructor]
     private SpectrumCompareRequest(string comparisonFileId)

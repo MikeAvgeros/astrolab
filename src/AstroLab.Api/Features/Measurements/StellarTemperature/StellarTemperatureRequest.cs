@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Measurements.StellarTemperature;
 
-public sealed record StellarTemperatureRequest
+internal sealed record StellarTemperatureRequest
 {
     private StellarTemperatureRequest(double colourIndex)
     {

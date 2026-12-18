@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
@@ -10,7 +10,10 @@ internal sealed class EquivalentWidthEndpoint : IApiEndpoint<MapSpectroscopyEndp
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/equivalent-width", CalculateEquivalentWidthAsync)
-            .WithSummary("Calculates the equivalent width (absorption or emission, per the documented sign convention) over a wavelength interval.");
+            .WithName("CalculateSpectrumEquivalentWidth")
+            .WithSummary("Calculates the equivalent width (absorption or emission, per the documented sign convention) over a wavelength interval.")
+            .Produces<EquivalentWidthResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> CalculateEquivalentWidthAsync(

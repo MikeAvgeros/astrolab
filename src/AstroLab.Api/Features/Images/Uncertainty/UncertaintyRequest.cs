@@ -3,7 +3,7 @@ using AstroLab.Core.Photometry;
 
 namespace AstroLab.Api.Features.Images.Uncertainty;
 
-public sealed record UncertaintyRequest
+internal sealed record UncertaintyRequest
 {
     [JsonConstructor]
     private UncertaintyRequest(

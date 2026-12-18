@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Footprint;
 
-public sealed record WorldPointDto
+internal sealed record WorldPointDto
 {
     private WorldPointDto(double rightAscension, double declination)
     {

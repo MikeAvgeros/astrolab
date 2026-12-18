@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Catalogues.Query;
 
-public sealed record CatalogueQueryRequest
+internal sealed record CatalogueQueryRequest
 {
     internal const int DefaultMaxResults = 50;
     internal const int MaxResultsLimit = 10_000;

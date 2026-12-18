@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Measurements.SpectralClassification;
 
-public sealed record SpectralClassificationResponse
+internal sealed record SpectralClassificationResponse
 {
     private SpectralClassificationResponse(string fileId, string estimatedSpectralType, double confidence, string method)
     {

@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Separation;
 
-public sealed record AngularSeparationResponse
+internal sealed record AngularSeparationResponse
 {
     private AngularSeparationResponse(string fileId, double separationArcsec)
     {

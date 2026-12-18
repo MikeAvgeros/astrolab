@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Spectroscopy.Calibrate;
 
-public sealed record WavelengthCalibrationRequest
+internal sealed record WavelengthCalibrationRequest
 {
     [JsonConstructor]
     private WavelengthCalibrationRequest(

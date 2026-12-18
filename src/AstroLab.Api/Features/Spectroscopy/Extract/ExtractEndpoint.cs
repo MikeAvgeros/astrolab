@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
@@ -11,7 +11,10 @@ internal sealed class ExtractEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/extract", ExtractAsync)
-            .WithSummary("Extracts a 1D flux spectrum (optionally wavelength-calibrated) from the first image-bearing HDU classified as a spectrum.");
+            .WithName("ExtractSpectrum")
+            .WithSummary("Extracts a 1D flux spectrum (optionally wavelength-calibrated) from the first image-bearing HDU classified as a spectrum.")
+            .Produces<SpectrumExtractionResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> ExtractAsync(

@@ -3,7 +3,7 @@ using AstroLab.Infrastructure.ImageRendering;
 
 namespace AstroLab.Api.Features.Images.Render;
 
-public sealed record RenderImageRequest
+internal sealed record RenderImageRequest
 {
     internal const double DefaultLowerPercentile = 1.0;
     internal const double DefaultUpperPercentile = 99.0;

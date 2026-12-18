@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.TimeSeries.PhaseFold;
 
-public sealed record PhaseFoldRequest
+internal sealed record PhaseFoldRequest
 {
     [JsonConstructor]
     private PhaseFoldRequest(double period, double referenceEpoch = 0.0)

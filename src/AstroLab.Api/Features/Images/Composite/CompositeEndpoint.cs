@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.ImageRendering;
@@ -15,7 +15,10 @@ internal sealed class CompositeEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/composite", CreateCompositeAsync)
-            .WithSummary("Combines separate red/green/blue staged images into an RGB composite.");
+            .WithName("CreateImageComposite")
+            .WithSummary("Combines separate red/green/blue staged images into an RGB composite.")
+            .Produces<Stream>(StatusCodes.Status200OK, "image/png")
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> CreateCompositeAsync(CompositeRequest request, FitsDatasetReader datasetReader, CancellationToken cancellationToken)

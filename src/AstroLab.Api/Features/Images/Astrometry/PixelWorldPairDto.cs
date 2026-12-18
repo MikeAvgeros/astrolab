@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record PixelWorldPairDto
+internal sealed record PixelWorldPairDto
 {
     private PixelWorldPairDto(double pixelX, double pixelY, double rightAscension, double declination)
     {

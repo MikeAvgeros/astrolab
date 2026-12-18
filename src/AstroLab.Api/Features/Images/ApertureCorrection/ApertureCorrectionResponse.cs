@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.ApertureCorrection;
 
-public sealed record ApertureCorrectionResponse
+internal sealed record ApertureCorrectionResponse
 {
     private ApertureCorrectionResponse(string fileId, double correctedFlux, double? correctedFluxUncertainty)
     {

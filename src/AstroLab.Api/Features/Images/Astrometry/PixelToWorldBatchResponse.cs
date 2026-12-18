@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record PixelToWorldBatchResponse
+internal sealed record PixelToWorldBatchResponse
 {
     private PixelToWorldBatchResponse(string fileId, ImmutableList<PixelWorldPairDto> points)
     {

@@ -2,7 +2,7 @@ using AstroLab.Core.Astrometry;
 
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record PixelScaleResponse
+internal sealed record PixelScaleResponse
 {
     private PixelScaleResponse(
         string fileId, double pixelScaleXArcsecPerPixel, double pixelScaleYArcsecPerPixel, double pixelScaleXDegrees, double pixelScaleYDegrees)

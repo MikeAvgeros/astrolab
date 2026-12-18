@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Uncertainty;
 
-public sealed record UncertaintyResponse
+internal sealed record UncertaintyResponse
 {
     private UncertaintyResponse(string fileId, double netFlux, double fluxUncertainty, double? detectorGainUsed)
     {

@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Compare;
 
-public sealed record ImageCompareResponse
+internal sealed record ImageCompareResponse
 {
     private ImageCompareResponse(string fileId, string comparisonFileId, double meanDifference, double standardDeviationDifference, double maxAbsoluteDifference)
     {

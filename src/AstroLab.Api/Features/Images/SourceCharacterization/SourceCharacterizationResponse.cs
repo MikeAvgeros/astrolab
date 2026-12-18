@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Images.SourceCharacterization;
 
-public sealed record SourceCharacterizationResponse
+internal sealed record SourceCharacterizationResponse
 {
     private SourceCharacterizationResponse(string fileId, ImmutableList<SourceShapeDto> sources)
     {

@@ -3,7 +3,7 @@ using AstroLab.Core.Fits;
 
 namespace AstroLab.Api.Features.Fits.Inspect;
 
-public sealed record FitsHeaderResponse
+internal sealed record FitsHeaderResponse
 {
     private FitsHeaderResponse(string fileId, FitsDatasetKind datasetKind, ImmutableList<FitsHduSummaryDto> hdus, 
         ImmutableList<FitsKeywordDto> keywords, FitsCommonMetadataDto commonMetadata)

@@ -2,7 +2,7 @@ using AstroLab.Infrastructure.Archives;
 
 namespace AstroLab.Api.Features.Archives.Search;
 
-public sealed record ArchiveObservationDto
+internal sealed record ArchiveObservationDto
 {
     private ArchiveObservationDto(
         string datasetId, string target, string instrument, DateTimeOffset? observationDate, ArchiveSource source,

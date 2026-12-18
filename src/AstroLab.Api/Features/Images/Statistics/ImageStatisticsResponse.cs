@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Images.Statistics;
 
-public sealed record ImageStatisticsResponse
+internal sealed record ImageStatisticsResponse
 {
     private ImageStatisticsResponse(string fileId, double min, double max, double mean, double median, double stdDev, long validPixelCount, long totalPixelCount, long invalidPixelCount, double deadPixelPercentage, double skySigma, ImmutableList<PercentileDto> percentiles)
     {

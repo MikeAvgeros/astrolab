@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Fits.Observation;
@@ -9,7 +9,10 @@ internal sealed class ObservationEndpoint : IApiEndpoint<MapFitsEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/observation", GetObservationAsync)
-            .WithSummary("Reports observation date/time, target, instrument, filter, exposure, detector, and calibration/provenance metadata, plus AstroLab-derived WCS/pixel-scale information.");
+            .WithName("GetFitsObservation")
+            .WithSummary("Reports observation date/time, target, instrument, filter, exposure, detector, and calibration/provenance metadata, plus AstroLab-derived WCS/pixel-scale information.")
+            .Produces<ObservationResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> GetObservationAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)

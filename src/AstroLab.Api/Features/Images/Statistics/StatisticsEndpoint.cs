@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Infrastructure.Storage;
 
@@ -15,7 +15,10 @@ internal sealed class StatisticsEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/statistics", GetStatisticsAsync)
-            .WithSummary("Computes summary pixel statistics for the first image-bearing HDU.");
+            .WithName("GetImageStatistics")
+            .WithSummary("Computes summary pixel statistics for the first image-bearing HDU.")
+            .Produces<ImageStatisticsResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> GetStatisticsAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
@@ -25,7 +28,6 @@ internal sealed class StatisticsEndpoint : IApiEndpoint<MapImagesEndpoints>
         if (datasetResult.IsFailure)
         {
             return datasetResult.Error.ToProblem();
-
         }
 
         using var dataset = datasetResult.Value;

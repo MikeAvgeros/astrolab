@@ -289,7 +289,7 @@ The OpenAPI document is available at:
 http://localhost:5279/openapi/v1.json
 ```
 
-Swagger is the easiest way to inspect the available request and response models interactively.
+Swagger is the easiest way to inspect the available request and response models interactively. Every operation has an `operationId`, its success response schema (or content type for PNG and other binary responses) and the `application/problem+json` responses it can return.
 
 ---
 
@@ -910,7 +910,9 @@ Example request:
 }
 ```
 
-The result is a new staged FITS file that can itself be passed to the analysis endpoints.
+The result is a new staged FITS file that can itself be passed to the analysis endpoints. It is streamed to storage as it is encoded.
+
+All frames are held in memory while they are combined, so a request is rejected when frames × width × height exceeds `Stacking:MaxSamples` (default 536,870,912).
 
 ---
 
@@ -2362,7 +2364,9 @@ Responses use appropriate HTTP status codes such as:
 422 Unprocessable Entity
 ```
 
-Expected failures do not expose raw exception messages or stack traces to API consumers.
+Expected failures do not expose raw exception messages or stack traces to API consumers. A malformed or invalid request body or parameter returns `400` with the title `invalid_request` and fixed detail text (at most the parameter name), never the submitted value.
+
+`POST /api/fits/upload` and `POST /api/archives/download` return `201 Created` with a `Location` header for the staged file's header resource.
 
 ---
 

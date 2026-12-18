@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.TimeSeries.Transit;
 
-public sealed record TransitResponse
+internal sealed record TransitResponse
 {
     private TransitResponse(string fileId, double bestPeriod, double transitDepth, double transitDuration, double epoch)
     {

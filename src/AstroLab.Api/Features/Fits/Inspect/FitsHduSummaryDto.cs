@@ -3,7 +3,7 @@ using AstroLab.Core.Fits;
 
 namespace AstroLab.Api.Features.Fits.Inspect;
 
-public sealed record FitsHduSummaryDto
+internal sealed record FitsHduSummaryDto
 {
     private FitsHduSummaryDto(int index, HduType type, string? extensionName, BitPixType? dataType, int numberOfAxes, ImmutableList<int> axisDimensions, ImmutableList<FitsKeywordDto> header)
     {

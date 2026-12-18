@@ -56,4 +56,32 @@ public static class ImageCutoutExtractor
 
         return Result<Unit>.Success(Unit.Value);
     }
+
+    /// <summary>
+    /// Resolves an optional pixel window against the image bounds. A missing origin defaults to 0, and a missing
+    /// size extends to the image edge. The error text is fixed because it is returned to API callers.
+    /// </summary>
+    public static Result<(int X, int Y, int Width, int Height)> ResolvePixelRegion(
+        int? x, int? y, int? width, int? height, int imageWidth, int imageHeight)
+    {
+        var originX = x ?? 0;
+
+        var originY = y ?? 0;
+
+        if (originX < 0 || originX >= imageWidth || originY < 0 || originY >= imageHeight)
+        {
+            return Error.Validation("image.cutout.origin_out_of_bounds", "The cutout origin lies outside the source image.");
+        }
+
+        var regionWidth = width ?? imageWidth - originX;
+
+        var regionHeight = height ?? imageHeight - originY;
+
+        if (regionWidth <= 0 || regionHeight <= 0 || regionWidth > imageWidth - originX || regionHeight > imageHeight - originY)
+        {
+            return Error.Validation("image.cutout.out_of_bounds", "The requested cutout region lies outside the source image.");
+        }
+
+        return (originX, originY, regionWidth, regionHeight);
+    }
 }

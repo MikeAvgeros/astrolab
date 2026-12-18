@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.TimeSeries;
 using AstroLab.Infrastructure.Storage;
 
@@ -10,7 +10,10 @@ internal sealed class VariabilityEndpoint : IApiEndpoint<MapTimeSeriesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/variability", GetVariabilityAsync)
-            .WithSummary("Reports time-series variability statistics for a staged light curve.");
+            .WithName("GetLightCurveVariability")
+            .WithSummary("Reports time-series variability statistics for a staged light curve.")
+            .Produces<VariabilityResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> GetVariabilityAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)

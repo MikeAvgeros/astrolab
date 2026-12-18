@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Sources;
 using AstroLab.Infrastructure.Storage;
 
@@ -10,7 +10,10 @@ internal sealed class SourceCharacterizationEndpoint : IApiEndpoint<MapImagesEnd
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/sources/characterization", CharacterizeSourcesAsync)
-            .WithSummary("Measures the size, shape, and ellipticity of every detected source in a staged image.");
+            .WithName("CharacterizeImageSources")
+            .WithSummary("Measures the size, shape, and ellipticity of every detected source in a staged image.")
+            .Produces<SourceCharacterizationResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> CharacterizeSourcesAsync(

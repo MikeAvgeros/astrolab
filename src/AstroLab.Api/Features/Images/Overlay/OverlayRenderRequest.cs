@@ -2,7 +2,7 @@ using AstroLab.Core.Sources;
 
 namespace AstroLab.Api.Features.Images.Overlay;
 
-public sealed record OverlayRenderRequest
+internal sealed record OverlayRenderRequest
 {
     private OverlayRenderRequest(
         double thresholdSigma = SourceDetector.DefaultThresholdSigma,

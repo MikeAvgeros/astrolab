@@ -30,9 +30,14 @@ boundary needs a real separation of responsibility, deployment, dependency or ow
   `Result<T>` to the response. Endpoints stay orchestration code.
 - **Registration is by convention.** A leaf's endpoint is an `internal sealed` class implementing
   `IApiEndpoint<MapXEndpoints>` (`MapEndpoint(IEndpointRouteBuilder app)`), where `MapXEndpoints` is the feature's
-  `IApiEndpointGroup` (route prefix and tags, in `Features/<Feature>/Map<Feature>Endpoints.cs`). `MapApiEndpoints()`
+  `IApiEndpointGroup` (route prefix and tags, in `Features/<Feature>/Map<Feature>Endpoints.cs`; the registration
+  types live in `Features/Registration`). `MapApiEndpoints()`
   finds and maps them all, so a new endpoint needs no registration in `Program.cs`.
-- **Return `TypedResults`, never `Results`.**
+- **Return `TypedResults`, never `Results`.** Handlers return `IResult`, so each endpoint states its contract in the
+  route chain: `.WithName(...)` (a unique PascalCase operationId), `.Produces<TResponse>()` (a file or binary body is
+  `.Produces<Stream>(200, "<content type>")`), and `.ProducesApiProblems(...)` for the problem+json statuses it can
+  return. A `Location` header is built with `TypedResults.CreatedAtRoute` and a name from `RouteNames`, not a string.
+  DTO type names are unique across the API, because the OpenAPI schema id is the bare type name.
 - **Every HTTP response is an API DTO record.** Never return a Core or Infrastructure model. Shared boundary
   enums are fine when they are API discriminators rather than domain models.
 - **Validation:** external input (HTTP, uploads, archive responses) is validated before use. A domain type

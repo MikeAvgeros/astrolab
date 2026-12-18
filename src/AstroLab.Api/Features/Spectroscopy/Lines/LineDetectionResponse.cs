@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Spectroscopy.Lines;
 
-public sealed record LineDetectionResponse
+internal sealed record LineDetectionResponse
 {
     private LineDetectionResponse(string fileId, ImmutableList<SpectralLineDto> lines)
     {

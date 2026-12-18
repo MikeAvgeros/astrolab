@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Fits.Inspect;
 
-public sealed record FitsKeywordDto
+internal sealed record FitsKeywordDto
 {
     private FitsKeywordDto(string name, string value, string? comment)
     {

@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Measurements.SurfaceBrightness;
 
-public sealed record SurfaceBrightnessResponse
+internal sealed record SurfaceBrightnessResponse
 {
     private SurfaceBrightnessResponse(
         string fileId, double surfaceBrightnessMagPerArcsec2, double surfaceBrightnessUncertaintyMagPerArcsec2, double zeroPoint)

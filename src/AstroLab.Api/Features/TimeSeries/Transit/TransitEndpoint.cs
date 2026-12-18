@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.TimeSeries;
 using AstroLab.Infrastructure.Storage;
 
@@ -13,7 +13,10 @@ internal sealed class TransitEndpoint : IApiEndpoint<MapTimeSeriesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/transit", SearchForTransitsAsync)
-            .WithSummary("Searches a light curve for periodic transit (brightness-dip) signals using a Box Least Squares search.");
+            .WithName("SearchLightCurveTransits")
+            .WithSummary("Searches a light curve for periodic transit (brightness-dip) signals using a Box Least Squares search.")
+            .Produces<TransitResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> SearchForTransitsAsync(

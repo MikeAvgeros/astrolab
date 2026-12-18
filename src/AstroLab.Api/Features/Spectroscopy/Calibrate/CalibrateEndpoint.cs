@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
@@ -14,7 +14,10 @@ internal sealed class CalibrateEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/calibrate", CalibrateAsync)
-            .WithSummary("Applies wavelength (and, where supplied, flux) calibration to a 1D spectrum extracted from the staged file.");
+            .WithName("CalibrateSpectrum")
+            .WithSummary("Applies wavelength (and, where supplied, flux) calibration to a 1D spectrum extracted from the staged file.")
+            .Produces<WavelengthCalibrationResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> CalibrateAsync(

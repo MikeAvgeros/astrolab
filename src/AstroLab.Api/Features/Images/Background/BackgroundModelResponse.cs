@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Background;
 
-public sealed record BackgroundModelResponse
+internal sealed record BackgroundModelResponse
 {
     private BackgroundModelResponse(string fileId, int meshSizePixels, double medianBackground, double backgroundRms)
     {

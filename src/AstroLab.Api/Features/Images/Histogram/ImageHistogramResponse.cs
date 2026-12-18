@@ -3,7 +3,7 @@ using AstroLab.Core.Imaging;
 
 namespace AstroLab.Api.Features.Images.Histogram;
 
-public sealed record ImageHistogramResponse
+internal sealed record ImageHistogramResponse
 {
     private ImageHistogramResponse(string fileId, ImmutableList<double> binEdges, ImmutableList<long> counts, int binCount, long validPixelCount)
     {

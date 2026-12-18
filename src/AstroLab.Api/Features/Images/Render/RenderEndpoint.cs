@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Infrastructure.ImageRendering;
 using AstroLab.Infrastructure.Storage;
@@ -11,7 +11,10 @@ internal sealed class RenderEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/render", RenderAsync)
-            .WithSummary("Renders the first image-bearing HDU of a staged FITS file as a PNG.");
+            .WithName("RenderImage")
+            .WithSummary("Renders the first image-bearing HDU of a staged FITS file as a PNG.")
+            .Produces<Stream>(StatusCodes.Status200OK, "image/png")
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> RenderAsync(

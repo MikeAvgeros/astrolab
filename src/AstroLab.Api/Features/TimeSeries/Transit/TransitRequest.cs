@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.TimeSeries.Transit;
 
-public sealed record TransitRequest
+internal sealed record TransitRequest
 {
     private TransitRequest(double minPeriod, double maxPeriod, double minTransitDepth)
     {

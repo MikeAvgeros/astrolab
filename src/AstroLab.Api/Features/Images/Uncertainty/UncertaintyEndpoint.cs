@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Photometry;
 using AstroLab.Infrastructure.Storage;
@@ -11,7 +11,10 @@ internal sealed class UncertaintyEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/photometry/uncertainty", EstimateUncertaintyAsync)
-            .WithSummary("Estimates the propagated flux uncertainty of an aperture measurement (source shot noise, sky-background noise, and read noise when available).");
+            .WithName("EstimateImageFluxUncertainty")
+            .WithSummary("Estimates the propagated flux uncertainty of an aperture measurement (source shot noise, sky-background noise, and read noise when available).")
+            .Produces<UncertaintyResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> EstimateUncertaintyAsync(

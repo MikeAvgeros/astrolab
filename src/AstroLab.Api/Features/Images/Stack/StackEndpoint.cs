@@ -1,9 +1,10 @@
 using System.Collections.Immutable;
-using System.IO.Pipelines;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Configuration;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Storage;
+using Microsoft.Extensions.Options;
 
 namespace AstroLab.Api.Features.Images.Stack;
 
@@ -13,20 +14,25 @@ namespace AstroLab.Api.Features.Images.Stack;
 /// </summary>
 internal sealed class StackEndpoint : IApiEndpoint<MapImagesEndpoints>
 {
-    private const long MaxStackedPixelSamples = 512L * 1024 * 1024;
-
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/stack", StackImagesAsync)
-            .WithSummary("Combines multiple staged images into a single stacked image.");
+            .WithName("StackImages")
+            .WithSummary("Combines multiple staged images into a single stacked image.")
+            .Produces<ImageStackResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> StackImagesAsync(
-        ImageStackRequest request, FitsDatasetReader datasetReader, ILocalFileStore fileStore, CancellationToken cancellationToken)
+        ImageStackRequest request,
+        FitsDatasetReader datasetReader,
+        ILocalFileStore fileStore,
+        IOptions<StackingConfiguration> stackingOptions,
+        CancellationToken cancellationToken)
     {
         request.Validate();
 
-        var framesResult = await LoadFramesAsync(request.FileIds, datasetReader, cancellationToken);
+        var framesResult = await LoadFramesAsync(request.FileIds, datasetReader, stackingOptions.Value.MaxSamples, cancellationToken);
 
         if (framesResult.IsFailure)
         {
@@ -42,17 +48,16 @@ internal sealed class StackEndpoint : IApiEndpoint<MapImagesEndpoints>
             return combineResult.Error.ToProblem();
         }
 
-        var fitsBytes = FitsImageWriter.WriteFloatImage(combineResult.Value, width, height);
-
         var resultFileId = fileStore.CreateStagingKey("fits");
 
-        var writeResult = await fileStore.WriteAsync(resultFileId, PipeReader.Create(new MemoryStream(fitsBytes)), cancellationToken);
+        var writeResult = await FitsImageWriter.StageFloatImageAsync(
+            fileStore, resultFileId, combineResult.Value, width, height, cancellationToken);
 
         return writeResult.ToApiResult(_ => TypedResults.Ok(ImageStackResponse.Create(request.FileIds, request.Method, resultFileId)));
     }
 
     private static async Task<Result<(List<ReadOnlyMemory<float>> Frames, int Width, int Height)>> LoadFramesAsync(
-        ImmutableList<string> fileIds, FitsDatasetReader datasetReader, CancellationToken cancellationToken)
+        ImmutableList<string> fileIds, FitsDatasetReader datasetReader, long maxSamples, CancellationToken cancellationToken)
     {
         var frames = new List<ReadOnlyMemory<float>>(fileIds.Count);
 
@@ -83,18 +88,18 @@ internal sealed class StackEndpoint : IApiEndpoint<MapImagesEndpoints>
 
                 isFirstFrame = false;
 
-                if ((long)width * height * fileIds.Count > MaxStackedPixelSamples)
+                if ((long)width * height * fileIds.Count > maxSamples)
                 {
                     return Error.Validation(
                         "images.stack.too_large",
-                        $"Stacking {fileIds.Count} frames of {width}x{height} exceeds the {MaxStackedPixelSamples:N0}-sample limit for a single stack request.");
+                        $"Stacking {fileIds.Count} frames of {width}x{height} exceeds the {maxSamples:N0}-sample limit for a single stack request.");
                 }
             }
             else if (frameWidth != width || frameHeight != height)
             {
                 return Error.Validation(
                     "images.stack.dimension_mismatch",
-                    $"All staged images must share the same dimensions to be stacked; expected {width}x{height} but '{fileId}' is {frameWidth}x{frameHeight}.");
+                    $"All staged images must share the same dimensions to be stacked; expected {width}x{height} but another image is {frameWidth}x{frameHeight}.");
             }
 
             frames.Add(dataset.Pixels.ToArray());

@@ -2,7 +2,7 @@ using AstroLab.Core.Sources;
 
 namespace AstroLab.Api.Features.Images.Sources;
 
-public sealed record DetectedSourceDto
+internal sealed record DetectedSourceDto
 {
     private DetectedSourceDto(
         int id, double pixelX, double pixelY, double? rightAscension, double? declination,

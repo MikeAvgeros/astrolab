@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Api.Features.Spectroscopy.Continuum;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
@@ -11,7 +11,10 @@ internal sealed class ContinuumSubtractEndpoint : IApiEndpoint<MapSpectroscopyEn
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/continuum/subtract", SubtractContinuumAsync)
-            .WithSummary("Subtracts the fitted continuum from a spectrum, preserving wavelength and uncertainty.");
+            .WithName("SubtractSpectrumContinuum")
+            .WithSummary("Subtracts the fitted continuum from a spectrum, preserving wavelength and uncertainty.")
+            .Produces<ContinuumSubtractResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> SubtractContinuumAsync(

@@ -2,7 +2,7 @@ using AstroLab.Core.Fits;
 
 namespace AstroLab.Api.Features.Fits.Inspect;
 
-public sealed record FitsCommonMetadataDto
+internal sealed record FitsCommonMetadataDto
 {
     private FitsCommonMetadataDto(
         string? @object,

@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Infrastructure.Storage;
 
@@ -10,7 +10,10 @@ internal sealed class QualityEndpoint : IApiEndpoint<MapFitsEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/quality", GetQualityAsync)
-            .WithSummary("Reports data-quality statistics for a staged FITS dataset's image data, distinguishing not-present, not-measurable, and measured-as-zero.");
+            .WithName("GetFitsQuality")
+            .WithSummary("Reports data-quality statistics for a staged FITS dataset's image data, distinguishing not-present, not-measurable, and measured-as-zero.")
+            .Produces<FitsQualityResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> GetQualityAsync(string fileId, FitsDatasetReader datasetReader, CancellationToken cancellationToken)

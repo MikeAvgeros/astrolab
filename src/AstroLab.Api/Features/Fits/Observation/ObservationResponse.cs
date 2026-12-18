@@ -3,7 +3,7 @@ using AstroLab.Core.Fits;
 
 namespace AstroLab.Api.Features.Fits.Observation;
 
-public sealed record ObservationResponse
+internal sealed record ObservationResponse
 {
     private ObservationResponse(string fileId, ObservationHeaderMetadataDto header, ObservationDerivedMetadataDto derived)
     {

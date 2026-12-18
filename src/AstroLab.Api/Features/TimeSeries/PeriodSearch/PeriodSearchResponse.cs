@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.TimeSeries.PeriodSearch;
 
-public sealed record PeriodSearchResponse
+internal sealed record PeriodSearchResponse
 {
     private PeriodSearchResponse(
         string fileId, double bestPeriod, double power, ImmutableList<double> periods, ImmutableList<double> powers, double falseAlarmProbability)

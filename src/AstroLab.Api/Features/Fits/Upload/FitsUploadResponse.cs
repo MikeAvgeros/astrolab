@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Fits.Upload;
 
-public sealed record FitsUploadResponse
+internal sealed record FitsUploadResponse
 {
     private FitsUploadResponse(string fileId, long sizeBytes)
     {

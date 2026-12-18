@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Segmentation;
 
-public sealed record SegmentDto
+internal sealed record SegmentDto
 {
     private SegmentDto(int segmentId, int pixelCount, double centroidX, double centroidY, int minX, int minY, int maxX, int maxY)
     {

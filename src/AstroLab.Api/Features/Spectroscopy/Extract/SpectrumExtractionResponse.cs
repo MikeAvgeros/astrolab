@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Spectroscopy.Extract;
 
-public sealed record SpectrumExtractionResponse
+internal sealed record SpectrumExtractionResponse
 {
     private SpectrumExtractionResponse(string fileId, ImmutableList<double>? wavelengths, ImmutableList<double> flux)
     {

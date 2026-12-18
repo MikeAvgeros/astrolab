@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Sources;
 using AstroLab.Infrastructure.ImageRendering;
 using AstroLab.Infrastructure.Storage;
@@ -11,7 +11,10 @@ internal sealed class OverlayEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/render/overlay", RenderOverlayAsync)
-            .WithSummary("Renders a staged image to PNG with detected sources overlaid.");
+            .WithName("RenderImageSourceOverlay")
+            .WithSummary("Renders a staged image to PNG with detected sources overlaid.")
+            .Produces<Stream>(StatusCodes.Status200OK, "image/png")
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> RenderOverlayAsync(

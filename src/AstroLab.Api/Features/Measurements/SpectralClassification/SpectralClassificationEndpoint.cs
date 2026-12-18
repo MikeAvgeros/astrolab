@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Api.Features.Spectroscopy;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
@@ -16,7 +16,10 @@ internal sealed class SpectralClassificationEndpoint : IApiEndpoint<MapMeasureme
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/spectral-classification", ClassifySpectrumAsync)
-            .WithSummary("Estimates a coarse spectral classification from a staged spectrum's absorption/emission line density.");
+            .WithName("ClassifySpectrum")
+            .WithSummary("Estimates a coarse spectral classification from a staged spectrum's absorption/emission line density.")
+            .Produces<SpectralClassificationResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> ClassifySpectrumAsync(

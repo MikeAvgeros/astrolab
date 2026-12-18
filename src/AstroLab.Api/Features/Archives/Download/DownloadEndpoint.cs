@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Archives;
 using AstroLab.Infrastructure.Storage;
@@ -14,7 +14,10 @@ internal sealed class DownloadEndpoint : IApiEndpoint<MapArchivesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/download", DownloadAsync)
-            .WithSummary("Downloads a dataset from an upstream archive and stages it to local storage, rejecting non-FITS content.");
+            .WithName("DownloadArchiveDataset")
+            .WithSummary("Downloads a dataset from an upstream archive and stages it to local storage, rejecting non-FITS content.")
+            .Produces<DownloadResponse>(StatusCodes.Status201Created)
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound, StatusCodes.Status502BadGateway);
     }
 
     private static async Task<IResult> DownloadAsync(
@@ -27,7 +30,7 @@ internal sealed class DownloadEndpoint : IApiEndpoint<MapArchivesEndpoints>
     {
         request.Validate();
 
-        var client = ArchiveClientResolver.Resolve(request.Archive!.Value, esoClient, mastClient);
+        var client = ArchiveClientResolver.Resolve(request.Archive, esoClient, mastClient);
 
         var downloadResult = await client.DownloadAsync(request.DatasetId, cancellationToken);
 
@@ -55,11 +58,11 @@ internal sealed class DownloadEndpoint : IApiEndpoint<MapArchivesEndpoints>
 
             return Error.Infrastructure(
                     "archive.download_invalid_fits",
-                    $"The {request.Archive.Value} archive returned content that is not a valid FITS file ({error.Code}: {error.Message})")
+                    $"The {request.Archive} archive returned content that is not a valid FITS file ({error.Code}: {error.Message})")
                 .ToProblem();
         }
 
-        return TypedResults.Created(
-            $"/api/fits/{fileId}/header", DownloadResponse.Create(fileId, request.Archive.Value, writeResult.Value.SizeBytes));
+        return TypedResults.CreatedAtRoute(
+            DownloadResponse.Create(fileId, request.Archive, writeResult.Value.SizeBytes), RouteNames.FitsHeader, new { fileId });
     }
 }

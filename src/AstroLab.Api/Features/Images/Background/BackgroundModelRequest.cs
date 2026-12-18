@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Background;
 
-public sealed record BackgroundModelRequest
+internal sealed record BackgroundModelRequest
 {
     internal const int DefaultMeshSizePixels = 64;
 

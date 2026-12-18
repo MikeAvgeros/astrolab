@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Astrometry;
 
 namespace AstroLab.Api.Features.Measurements.PhysicalSize;
@@ -14,7 +14,10 @@ internal sealed class PhysicalSizeEndpoint : IApiEndpoint<MapMeasurementsEndpoin
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/physical-size", CalculatePhysicalSize)
-            .WithSummary("Converts an angular size and a known distance into a physical size.");
+            .WithName("CalculatePhysicalSize")
+            .WithSummary("Converts an angular size and a known distance into a physical size.")
+            .Produces<PhysicalSizeResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest);
     }
 
     private static IResult CalculatePhysicalSize(double angularSizeArcsec, double distanceParsecs)

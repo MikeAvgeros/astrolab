@@ -1,8 +1,9 @@
 using System.Diagnostics;
 using System.Text.Json.Serialization;
+using AstroLab.Api.Configuration;
 using AstroLab.Api.ExceptionHandlers;
 using AstroLab.Api.Extensions;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,9 +12,12 @@ var services = builder.Services;
 
 services.AddAstroLabInfrastructure(builder.Configuration);
 
-services.AddEndpointsApiExplorer();
+services.AddConfiguredOpenApi();
 
-services.AddOpenApi();
+services.AddOptions<StackingConfiguration>()
+    .BindConfiguration(StackingConfiguration.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 // Every error response carries the same shape and the same traceId format, whether it was produced
 // by an exception handler (an exception) or by UseStatusCodePages (a bare status code such as a
@@ -51,9 +55,9 @@ builder.ConfigureOpenTelemetry();
 
 var app = builder.Build();
 
-app.UseConfiguredCors();
-
 app.UseExceptionHandler();
+
+app.UseConfiguredCors();
 
 // Gives bare status codes a ProblemDetails body. Without it a routing 404 returns an empty
 // response, so the error contract would hold for exceptions but not for unmatched routes.

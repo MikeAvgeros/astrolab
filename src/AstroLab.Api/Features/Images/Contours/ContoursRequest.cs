@@ -2,7 +2,7 @@ using AstroLab.Core.Imaging;
 
 namespace AstroLab.Api.Features.Images.Contours;
 
-public sealed record ContoursRequest
+internal sealed record ContoursRequest
 {
     private ContoursRequest(double[]? levels, int? levelCount)
     {

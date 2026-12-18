@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Images.Contours;
 
-public sealed record ContoursResponse
+internal sealed record ContoursResponse
 {
     private ContoursResponse(string fileId, ImmutableList<ContourLevelDto> levels)
     {

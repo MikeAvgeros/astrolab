@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Images.ApertureCorrection;
 
-public sealed record ApertureCorrectionRequest
+internal sealed record ApertureCorrectionRequest
 {
     [JsonConstructor]
     private ApertureCorrectionRequest(double measuredFlux, double correctionFactor, double? measuredFluxUncertainty)

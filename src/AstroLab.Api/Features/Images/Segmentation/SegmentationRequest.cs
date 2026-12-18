@@ -2,7 +2,7 @@ using AstroLab.Core.Sources;
 
 namespace AstroLab.Api.Features.Images.Segmentation;
 
-public sealed record SegmentationRequest
+internal sealed record SegmentationRequest
 {
     private SegmentationRequest(double thresholdSigma = SourceDetector.DefaultThresholdSigma, int minimumArea = SourceDetector.DefaultMinimumArea)
     {

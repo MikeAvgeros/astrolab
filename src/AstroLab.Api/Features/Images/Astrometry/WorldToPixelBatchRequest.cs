@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record WorldToPixelBatchRequest
+internal sealed record WorldToPixelBatchRequest
 {
     private const int MaxPoints = 100_000;
 

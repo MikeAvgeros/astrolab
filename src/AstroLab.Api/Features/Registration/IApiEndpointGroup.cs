@@ -1,4 +1,4 @@
-namespace AstroLab.Api.Features.Infrastructure;
+namespace AstroLab.Api.Features.Registration;
 
 /// <summary>
 /// A feature area such as Images: one route prefix and one set of tags shared by its endpoints.

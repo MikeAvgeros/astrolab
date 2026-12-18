@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record WorldToPixelRequest
+internal sealed record WorldToPixelRequest
 {
     private WorldToPixelRequest(double rightAscension, double declination)
     {

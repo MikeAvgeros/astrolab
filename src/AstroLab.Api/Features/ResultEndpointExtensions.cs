@@ -2,7 +2,7 @@ using AstroLab.Core.Result;
 
 namespace AstroLab.Api.Features;
 
-public static class ResultEndpointExtensions
+internal static class ResultEndpointExtensions
 {
     extension(Error error)
     {

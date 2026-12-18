@@ -2,7 +2,7 @@ using AstroLab.Core.Catalogues;
 
 namespace AstroLab.Api.Features.Catalogues.CrossMatch;
 
-public sealed record CrossMatchEntryDto
+internal sealed record CrossMatchEntryDto
 {
     private CrossMatchEntryDto(
         int detectedSourceId, string catalogueId, string catalogueIdentifier,

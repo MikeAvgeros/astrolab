@@ -2,9 +2,9 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Spectroscopy.Snr;
 
-public sealed record SnrResponse
+internal sealed record SpectrumSnrResponse
 {
-    private SnrResponse(string fileId, double overallSnr, ImmutableList<double> perSampleSnr)
+    private SpectrumSnrResponse(string fileId, double overallSnr, ImmutableList<double> perSampleSnr)
     {
         FileId = fileId;
         OverallSnr = overallSnr;
@@ -17,10 +17,10 @@ public sealed record SnrResponse
 
     public ImmutableList<double> PerSampleSnr { get; }
 
-    public static SnrResponse Create(string fileId, double overallSnr, ImmutableList<double> perSampleSnr)
+    public static SpectrumSnrResponse Create(string fileId, double overallSnr, ImmutableList<double> perSampleSnr)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fileId);
 
-        return new SnrResponse(fileId, overallSnr, perSampleSnr);
+        return new SpectrumSnrResponse(fileId, overallSnr, perSampleSnr);
     }
 }

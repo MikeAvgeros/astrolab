@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.TimeSeries.PeriodSearch;
 
-public sealed record PeriodSearchRequest
+internal sealed record PeriodSearchRequest
 {
     private PeriodSearchRequest(double minPeriod, double maxPeriod)
     {

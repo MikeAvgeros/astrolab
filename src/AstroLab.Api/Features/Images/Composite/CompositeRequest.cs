@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Images.Composite;
 
-public sealed record CompositeRequest
+internal sealed record CompositeRequest
 {
     [JsonConstructor]
     private CompositeRequest(string redFileId, string greenFileId, string blueFileId)

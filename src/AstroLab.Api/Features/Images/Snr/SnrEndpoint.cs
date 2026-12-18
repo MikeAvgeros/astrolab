@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Photometry;
 using AstroLab.Infrastructure.Storage;
@@ -11,7 +11,10 @@ internal sealed class SnrEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/photometry/snr", ComputeSnrAsync)
-            .WithSummary("Measures aperture flux and its propagated uncertainty, then reports the resulting signal-to-noise ratio.");
+            .WithName("ComputeImageSnr")
+            .WithSummary("Measures aperture flux and its propagated uncertainty, then reports the resulting signal-to-noise ratio.")
+            .Produces<ImageSnrResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> ComputeSnrAsync(
@@ -64,6 +67,6 @@ internal sealed class SnrEndpoint : IApiEndpoint<MapImagesEndpoints>
 
         var snrResult = PhotometricUncertainty.ComputeSignalToNoiseRatio(measurement.NetFlux, fluxUncertainty);
 
-        return snrResult.ToApiResult(snr => TypedResults.Ok(SnrResponse.Create(fileId, measurement.NetFlux, fluxUncertainty, snr)));
+        return snrResult.ToApiResult(snr => TypedResults.Ok(ImageSnrResponse.Create(fileId, measurement.NetFlux, fluxUncertainty, snr)));
     }
 }

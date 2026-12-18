@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Spectroscopy.Continuum;
 
-public sealed record WavelengthRangeDto
+internal sealed record WavelengthRangeDto
 {
     [JsonConstructor]
     private WavelengthRangeDto(double minWavelength, double maxWavelength)

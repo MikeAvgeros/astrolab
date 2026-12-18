@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record PixelCoordinateResponse
+internal sealed record PixelCoordinateResponse
 {
     private PixelCoordinateResponse(string fileId, double pixelX, double pixelY)
     {

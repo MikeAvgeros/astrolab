@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Spectroscopy.ContinuumSubtract;
 
-public sealed record ContinuumSubtractResponse
+internal sealed record ContinuumSubtractResponse
 {
     private ContinuumSubtractResponse(
         string fileId, ImmutableList<double> wavelengths, ImmutableList<double> flux, ImmutableList<double> continuumSubtractedFlux)

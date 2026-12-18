@@ -3,7 +3,7 @@ using AstroLab.Core.Fits;
 
 namespace AstroLab.Api.Features.Fits.Observation;
 
-public sealed record ObservationDerivedMetadataDto
+internal sealed record ObservationDerivedMetadataDto
 {
     private ObservationDerivedMetadataDto(
         FitsDatasetKind datasetKind, bool hasWcs, WcsProjection? projection,

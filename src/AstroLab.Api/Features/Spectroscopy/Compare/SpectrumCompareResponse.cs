@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Spectroscopy.Compare;
 
-public sealed record SpectrumCompareResponse
+internal sealed record SpectrumCompareResponse
 {
     private SpectrumCompareResponse(
         string fileId,

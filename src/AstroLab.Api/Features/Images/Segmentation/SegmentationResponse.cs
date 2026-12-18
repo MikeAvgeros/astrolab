@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Images.Segmentation;
 
-public sealed record SegmentationResponse
+internal sealed record SegmentationResponse
 {
     private SegmentationResponse(string fileId, ImmutableList<SegmentDto> segments)
     {

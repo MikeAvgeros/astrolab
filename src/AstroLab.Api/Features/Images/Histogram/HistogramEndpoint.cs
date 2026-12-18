@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Infrastructure.Storage;
 
@@ -10,7 +10,10 @@ internal sealed class HistogramEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/histogram", GetHistogramAsync)
-            .WithSummary("Computes a pixel-value histogram for the first image-bearing HDU.");
+            .WithName("GetImageHistogram")
+            .WithSummary("Computes a pixel-value histogram for the first image-bearing HDU.")
+            .Produces<ImageHistogramResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> GetHistogramAsync(

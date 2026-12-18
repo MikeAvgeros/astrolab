@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Spectroscopy.EquivalentWidth;
 
-public sealed record EquivalentWidthResponse
+internal sealed record EquivalentWidthResponse
 {
     private EquivalentWidthResponse(
         string fileId, double equivalentWidth, double minWavelength, double maxWavelength, bool isWavelengthCalibrated)

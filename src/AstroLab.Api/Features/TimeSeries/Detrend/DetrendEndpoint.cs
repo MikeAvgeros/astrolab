@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.TimeSeries;
 using AstroLab.Infrastructure.Storage;
 
@@ -10,7 +10,10 @@ internal sealed class DetrendEndpoint : IApiEndpoint<MapTimeSeriesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/detrend", DetrendLightCurveAsync)
-            .WithSummary("Removes a long-term trend (linear or moving-median) from a staged light curve.");
+            .WithName("DetrendLightCurve")
+            .WithSummary("Removes a long-term trend (linear or moving-median) from a staged light curve.")
+            .Produces<DetrendResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> DetrendLightCurveAsync(

@@ -1,8 +1,8 @@
 namespace AstroLab.Api.Features.Images.Snr;
 
-public sealed record SnrResponse
+internal sealed record ImageSnrResponse
 {
-    private SnrResponse(string fileId, double netFlux, double fluxUncertainty, double signalToNoiseRatio)
+    private ImageSnrResponse(string fileId, double netFlux, double fluxUncertainty, double signalToNoiseRatio)
     {
         FileId = fileId;
         NetFlux = netFlux;
@@ -18,10 +18,10 @@ public sealed record SnrResponse
 
     public double SignalToNoiseRatio { get; }
 
-    public static SnrResponse Create(string fileId, double netFlux, double fluxUncertainty, double signalToNoiseRatio)
+    public static ImageSnrResponse Create(string fileId, double netFlux, double fluxUncertainty, double signalToNoiseRatio)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fileId);
 
-        return new SnrResponse(fileId, netFlux, fluxUncertainty, signalToNoiseRatio);
+        return new ImageSnrResponse(fileId, netFlux, fluxUncertainty, signalToNoiseRatio);
     }
 }

@@ -1,5 +1,5 @@
 using System.Globalization;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Astrometry;
 using AstroLab.Infrastructure.ImageRendering;
 using AstroLab.Infrastructure.Storage;
@@ -17,7 +17,10 @@ internal sealed class WcsGridEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/render/wcs-grid", GetWcsGridAsync)
-            .WithSummary("Renders a staged image to PNG with a WCS right-ascension/declination coordinate grid overlaid.");
+            .WithName("RenderImageWcsGrid")
+            .WithSummary("Renders a staged image to PNG with a WCS right-ascension/declination coordinate grid overlaid.")
+            .Produces<Stream>(StatusCodes.Status200OK, "image/png")
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> GetWcsGridAsync(

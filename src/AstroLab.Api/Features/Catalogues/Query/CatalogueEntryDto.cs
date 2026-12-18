@@ -2,7 +2,7 @@ using AstroLab.Infrastructure.Catalogues;
 
 namespace AstroLab.Api.Features.Catalogues.Query;
 
-public sealed record CatalogueEntryDto
+internal sealed record CatalogueEntryDto
 {
     private CatalogueEntryDto(string identifier, double rightAscension, double declination, double? magnitude)
     {

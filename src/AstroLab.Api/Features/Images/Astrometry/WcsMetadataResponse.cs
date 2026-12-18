@@ -2,7 +2,7 @@ using AstroLab.Core.Astrometry;
 
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record WcsMetadataResponse
+internal sealed record WcsMetadataResponse
 {
     private WcsMetadataResponse(
         string fileId, string? coordinateSystem, WcsProjection projection,

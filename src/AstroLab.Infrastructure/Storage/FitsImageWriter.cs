@@ -1,6 +1,8 @@
 using System.Buffers.Binary;
 using System.Globalization;
+using System.IO.Pipelines;
 using System.Text;
+using AstroLab.Core.Result;
 
 namespace AstroLab.Infrastructure.Storage;
 
@@ -22,23 +24,72 @@ public static class FitsImageWriter
 
     public static byte[] WriteFloatImage(ReadOnlySpan<float> pixels, int width, int height)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
-
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
-
-        if (pixels.Length != width * height)
-        {
-            throw new ArgumentException(
-                $"Pixel span length ({pixels.Length}) does not match width x height ({width}x{height}).", nameof(pixels));
-        }
-
         using var output = new MemoryStream();
+
+        WriteFloatImage(output, pixels, width, height);
+
+        return output.ToArray();
+    }
+
+    public static void WriteFloatImage(Stream output, ReadOnlySpan<float> pixels, int width, int height)
+    {
+        ValidateImage(pixels.Length, width, height);
 
         WriteHeader(output, width, height);
 
         WritePixelData(output, pixels);
+    }
 
-        return output.ToArray();
+    /// <summary>
+    /// Encodes the image and streams it into <paramref name="fileStore"/> through a pipe, so the encoded
+    /// file is never held in memory as a whole.
+    /// </summary>
+    public static async Task<Result<StoredFile>> StageFloatImageAsync(
+        ILocalFileStore fileStore,
+        string relativeKey,
+        ReadOnlyMemory<float> pixels,
+        int width,
+        int height,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateImage(pixels.Length, width, height);
+
+        var pipe = new Pipe();
+
+        var producer = Task.Run(
+            async () =>
+            {
+                try
+                {
+                    WriteFloatImage(pipe.Writer.AsStream(leaveOpen: true), pixels.Span, width, height);
+
+                    await pipe.Writer.CompleteAsync();
+                }
+                catch (Exception ex)
+                {
+                    await pipe.Writer.CompleteAsync(ex);
+                }
+            },
+            CancellationToken.None);
+
+        var writeResult = await fileStore.WriteAsync(relativeKey, pipe.Reader, cancellationToken);
+
+        await producer;
+
+        return writeResult;
+    }
+
+    private static void ValidateImage(int pixelCount, int width, int height)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+
+        if (pixelCount != width * height)
+        {
+            throw new ArgumentException(
+                $"Pixel count ({pixelCount}) does not match width x height ({width}x{height}).", nameof(pixelCount));
+        }
     }
 
     private static void WriteHeader(Stream output, int width, int height)

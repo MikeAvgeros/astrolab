@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Spectroscopy.Calibrate;
 
-public sealed record WavelengthCalibrationResponse
+internal sealed record WavelengthCalibrationResponse
 {
     private WavelengthCalibrationResponse(
         string fileId,

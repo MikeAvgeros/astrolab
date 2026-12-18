@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Spectroscopy.ContinuumSubtract;
 
-public sealed record ContinuumSubtractRequest
+internal sealed record ContinuumSubtractRequest
 {
     [JsonConstructor]
     private ContinuumSubtractRequest(

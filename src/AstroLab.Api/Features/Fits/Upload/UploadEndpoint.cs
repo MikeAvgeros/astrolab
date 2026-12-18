@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Infrastructure.Storage;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Options;
@@ -14,8 +14,11 @@ internal sealed class UploadEndpoint : IApiEndpoint<MapFitsEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/upload", UploadAsync)
+            .WithName("UploadFits")
             .WithSummary("Streams a raw FITS file body to local staging storage, rejecting files that are not valid FITS.")
-            .DisableAntiforgery();
+            .Accepts<Stream>("application/octet-stream")
+            .Produces<FitsUploadResponse>(StatusCodes.Status201Created)
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status413PayloadTooLarge);
     }
 
     private static async Task<IResult> UploadAsync(
@@ -26,7 +29,7 @@ internal sealed class UploadEndpoint : IApiEndpoint<MapFitsEndpoints>
         CancellationToken cancellationToken)
     {
         var maxRequestBodySizeFeature = request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
-        
+
         if (maxRequestBodySizeFeature is { IsReadOnly: false })
         {
             maxRequestBodySizeFeature.MaxRequestBodySize = storageOptions.Value.MaxUploadSizeBytes;
@@ -40,7 +43,7 @@ internal sealed class UploadEndpoint : IApiEndpoint<MapFitsEndpoints>
         {
             return writeResult.Error.ToProblem();
         }
-        
+
         var validationResult = await stagedFitsValidator.ValidateOrDiscardAsync(fileId, cancellationToken);
 
         if (validationResult.IsFailure)
@@ -48,7 +51,7 @@ internal sealed class UploadEndpoint : IApiEndpoint<MapFitsEndpoints>
             return validationResult.Error.ToProblem();
         }
 
-        return TypedResults.Created(
-            $"/api/fits/{fileId}/header", FitsUploadResponse.Create(fileId, writeResult.Value.SizeBytes));
+        return TypedResults.CreatedAtRoute(
+            FitsUploadResponse.Create(fileId, writeResult.Value.SizeBytes), RouteNames.FitsHeader, new { fileId });
     }
 }

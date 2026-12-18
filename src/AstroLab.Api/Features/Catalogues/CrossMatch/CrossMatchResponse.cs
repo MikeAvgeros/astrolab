@@ -3,7 +3,7 @@ using AstroLab.Core.Catalogues;
 
 namespace AstroLab.Api.Features.Catalogues.CrossMatch;
 
-public sealed record CrossMatchResponse
+internal sealed record CrossMatchResponse
 {
     private CrossMatchResponse(string fileId, ImmutableList<CrossMatchEntryDto> matches)
     {

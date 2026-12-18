@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Spectroscopy.LineFit;
 
-public sealed record LineFitResponse
+internal sealed record LineFitResponse
 {
     private LineFitResponse(
         string fileId,

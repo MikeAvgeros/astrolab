@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.TimeSeries.Variability;
 
-public sealed record VariabilityResponse
+internal sealed record VariabilityResponse
 {
     private VariabilityResponse(
         string fileId, double mean, double median, double standardDeviation, double amplitude, double rms, double medianAbsoluteDeviation)

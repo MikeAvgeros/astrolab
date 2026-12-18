@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Images.DifferentialPhotometry;
 
-public sealed record DifferentialPhotometryRequest
+internal sealed record DifferentialPhotometryRequest
 {
     [JsonConstructor]
     private DifferentialPhotometryRequest(

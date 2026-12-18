@@ -1,4 +1,5 @@
-using AstroLab.Api.Features.Infrastructure;
+using System.Collections.Immutable;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Result;
 using AstroLab.Core.Spectroscopy;
 
@@ -7,22 +8,33 @@ namespace AstroLab.Api.Features.Spectroscopy.Redshift;
 /// <summary>
 /// Estimates redshift either from paired observed-vs-rest spectral line wavelengths, or (when a
 /// full observed spectrum and rest-frame template are supplied) by cross-correlating the template
-/// against the observed spectrum over a trial redshift range.
+/// against the observed spectrum over a trial redshift range. All wavelengths share the file's native
+/// dispersion unit (typically Ångström), not nanometres.
 /// </summary>
 internal sealed class RedshiftEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/redshift", EstimateRedshift)
+            .WithName("EstimateRedshift")
             .WithSummary(
-                "Estimates redshift from observed-vs-rest line wavelengths, or by cross-correlating an observed spectrum against a rest-frame template.");
+                "Estimates redshift from observed-vs-rest line wavelengths, or by cross-correlating an observed spectrum against a rest-frame template.")
+            .Produces<RedshiftEstimationResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest);
     }
 
     private static IResult EstimateRedshift(string fileId, RedshiftEstimationRequest request)
     {
-        if (request.HasTemplateInputs)
+        if (request is
+            {
+                ObservedSpectrumWavelengths: { Count: > 0 } observedSpectrumWavelengths,
+                ObservedFlux: { Count: > 0 } observedFlux,
+                TemplateWavelengths: { Count: > 0 } templateWavelengths,
+                TemplateFlux: { Count: > 0 } templateFlux
+            })
         {
-            return EstimateByCrossCorrelation(fileId, request);
+            return EstimateByCrossCorrelation(
+                fileId, request, observedSpectrumWavelengths, observedFlux, templateWavelengths, templateFlux);
         }
 
         if (request.ObservedWavelengths is null || request.RestWavelengths is null)
@@ -39,7 +51,13 @@ internal sealed class RedshiftEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
             TypedResults.Ok(RedshiftEstimationResponse.Create(fileId, estimate.Redshift, estimate.Uncertainty, "line_pairs")));
     }
 
-    private static IResult EstimateByCrossCorrelation(string fileId, RedshiftEstimationRequest request)
+    private static IResult EstimateByCrossCorrelation(
+        string fileId,
+        RedshiftEstimationRequest request,
+        ImmutableList<double> observedSpectrumWavelengths,
+        ImmutableList<double> observedFlux,
+        ImmutableList<double> templateWavelengths,
+        ImmutableList<double> templateFlux)
     {
         if (request.MinRedshift is not { } minRedshift || request.MaxRedshift is not { } maxRedshift)
         {
@@ -49,10 +67,10 @@ internal sealed class RedshiftEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
         }
 
         var correlateResult = SpectrumCrossCorrelator.CorrelateAgainstTemplate(
-            [.. request.ObservedSpectrumWavelengths!],
-            [.. request.ObservedFlux!],
-            [.. request.TemplateWavelengths!],
-            [.. request.TemplateFlux!],
+            [.. observedSpectrumWavelengths],
+            [.. observedFlux],
+            [.. templateWavelengths],
+            [.. templateFlux],
             minRedshift,
             maxRedshift);
 

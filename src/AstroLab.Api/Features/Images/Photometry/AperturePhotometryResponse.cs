@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Photometry;
 
-public sealed record AperturePhotometryResponse
+internal sealed record AperturePhotometryResponse
 {
     private AperturePhotometryResponse(
         string fileId, double rawFlux, double apertureArea, double backgroundPerPixel, double netFlux,

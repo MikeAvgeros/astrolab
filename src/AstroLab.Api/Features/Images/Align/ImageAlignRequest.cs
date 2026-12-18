@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Images.Align;
 
-public sealed record ImageAlignRequest
+internal sealed record ImageAlignRequest
 {
     [JsonConstructor]
     private ImageAlignRequest(string fileId, string referenceFileId)

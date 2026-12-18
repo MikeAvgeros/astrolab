@@ -1,24 +1,22 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
 namespace AstroLab.Api.Features.Spectroscopy.Lines;
 
 /// <summary>
-/// Detects and characterises spectral lines in a 1D spectrum collapsed from the full spatial extent
-/// of a staged spectroscopic frame (no trace/aperture is requested here, unlike <c>Extract</c>).
-/// When a wavelength-dispersion solution is supplied, line centroids and widths are reported as
-/// physical wavelengths (see <c>Calibrate</c>); otherwise they remain dispersion-bin indices. The
-/// continuum is a running median over <c>continuumWindowBins</c> bins (default
-/// <see cref="SpectralLineDetector.DefaultContinuumWindowBins"/>), which should be several times wider
-/// than the lines being sought.
+/// Detects and characterises spectral lines in a 1D spectrum collapsed from the full spatial extent of a
+/// staged frame. Without dispersion coefficients, positions and widths stay in dispersion-bin indices.
 /// </summary>
 internal sealed class LinesEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/lines", DetectLinesAsync)
-            .WithSummary("Detects and characterises absorption/emission spectral lines in an extracted 1D spectrum.");
+            .WithName("DetectSpectralLines")
+            .WithSummary("Detects and characterises absorption/emission spectral lines in an extracted 1D spectrum.")
+            .Produces<LineDetectionResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> DetectLinesAsync(

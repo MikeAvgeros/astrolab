@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.MultiPhotometry;
 
-public sealed record SourcePhotometryDto
+internal sealed record SourcePhotometryDto
 {
     private SourcePhotometryDto(
         int sourceId, double netFlux, double fluxUncertainty, double instrumentalMagnitude, double magnitudeUncertainty,

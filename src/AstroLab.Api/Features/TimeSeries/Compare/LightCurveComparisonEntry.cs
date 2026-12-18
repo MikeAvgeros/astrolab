@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.TimeSeries.Compare;
 
-public sealed record LightCurveComparisonEntry
+internal sealed record LightCurveComparisonEntry
 {
     private LightCurveComparisonEntry(
         string comparisonFileId,

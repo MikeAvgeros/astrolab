@@ -2,7 +2,7 @@ using AstroLab.Core.Astrometry;
 
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record OrientationResponse
+internal sealed record OrientationResponse
 {
     private OrientationResponse(string fileId, double rotationDegrees, bool isMirrored)
     {

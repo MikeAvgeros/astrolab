@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Photometry;
 using AstroLab.Core.Result;
@@ -20,7 +20,10 @@ internal sealed class StellarColourEndpoint : IApiEndpoint<MapMeasurementsEndpoi
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/stellar-colour", MeasureStellarColourAsync)
-            .WithSummary("Measures a star's brightness and colour index across two staged images in different bands.");
+            .WithName("MeasureStellarColour")
+            .WithSummary("Measures a star's brightness and colour index across two staged images in different bands.")
+            .Produces<StellarColourResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> MeasureStellarColourAsync(

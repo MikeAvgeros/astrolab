@@ -3,7 +3,7 @@ using AstroLab.Core.Imaging;
 
 namespace AstroLab.Api.Features.Fits.Quality;
 
-public sealed record FitsQualityResponse
+internal sealed record FitsQualityResponse
 {
     private FitsQualityResponse(
         string fileId, long nanCount, long infiniteCount, long invalidPixelCount, long validPixelCount, long totalPixelCount,

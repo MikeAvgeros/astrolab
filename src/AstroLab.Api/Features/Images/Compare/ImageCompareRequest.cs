@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Images.Compare;
 
-public sealed record ImageCompareRequest
+internal sealed record ImageCompareRequest
 {
     [JsonConstructor]
     private ImageCompareRequest(string fileId, string comparisonFileId)

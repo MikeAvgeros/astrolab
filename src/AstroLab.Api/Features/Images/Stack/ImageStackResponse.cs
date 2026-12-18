@@ -3,7 +3,7 @@ using AstroLab.Core.Imaging;
 
 namespace AstroLab.Api.Features.Images.Stack;
 
-public sealed record ImageStackResponse
+internal sealed record ImageStackResponse
 {
     private ImageStackResponse(ImmutableList<string> sourceFileIds, StackCombinationMethod method, string resultFileId)
     {

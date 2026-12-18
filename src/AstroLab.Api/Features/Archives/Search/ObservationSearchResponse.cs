@@ -3,7 +3,7 @@ using AstroLab.Infrastructure.Archives;
 
 namespace AstroLab.Api.Features.Archives.Search;
 
-public sealed record ObservationSearchResponse
+internal sealed record ObservationSearchResponse
 {
     private ObservationSearchResponse(ImmutableList<ArchiveObservationDto> observations)
     {

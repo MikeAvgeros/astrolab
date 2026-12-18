@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Catalogues;
 using AstroLab.Core.Result;
@@ -25,7 +25,10 @@ internal sealed class CrossMatchEndpoint : IApiEndpoint<MapCataloguesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/cross-match", CrossMatchSourcesAsync)
-            .WithSummary("Cross-matches detected sources in a staged image against one or more external catalogues.");
+            .WithName("CrossMatchCatalogueSources")
+            .WithSummary("Cross-matches detected sources in a staged image against one or more external catalogues.")
+            .Produces<CrossMatchResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound, StatusCodes.Status502BadGateway);
     }
 
     private static async Task<IResult> CrossMatchSourcesAsync(

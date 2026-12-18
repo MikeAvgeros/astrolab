@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Catalogues.CrossMatch;
 
-public sealed record CrossMatchRequest
+internal sealed record CrossMatchRequest
 {
     [JsonConstructor]
     private CrossMatchRequest(string fileId, ImmutableList<string> catalogueIds, double radiusArcsec)

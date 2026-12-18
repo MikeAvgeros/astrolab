@@ -3,7 +3,7 @@ using AstroLab.Core.Photometry;
 
 namespace AstroLab.Api.Features.Measurements.StellarColour;
 
-public sealed record StellarColourRequest
+internal sealed record StellarColourRequest
 {
     [JsonConstructor]
     private StellarColourRequest(

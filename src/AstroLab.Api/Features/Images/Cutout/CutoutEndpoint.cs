@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Fits;
 using AstroLab.Core.Imaging;
@@ -14,7 +14,10 @@ internal sealed class CutoutEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/cutout", GetCutoutAsync)
-            .WithSummary("Extracts a rectangular pixel region, or a WCS-based sky region, from a staged image and renders it as a PNG.");
+            .WithName("GetImageCutout")
+            .WithSummary("Extracts a rectangular pixel region, or a WCS-based sky region, from a staged image and renders it as a PNG.")
+            .Produces<Stream>(StatusCodes.Status200OK, "image/png")
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> GetCutoutAsync(
@@ -40,7 +43,7 @@ internal sealed class CutoutEndpoint : IApiEndpoint<MapImagesEndpoints>
         var hasPixelRegion = request.X.HasValue || request.Y.HasValue || request.Width.HasValue || request.Height.HasValue;
 
         var regionResult = hasPixelRegion
-            ? ResolvePixelRegion(request, imageWidth, imageHeight)
+            ? ImageCutoutExtractor.ResolvePixelRegion(request.X, request.Y, request.Width, request.Height, imageWidth, imageHeight)
             : ResolveSkyRegion(request, dataset.Hdu.Header, imageWidth, imageHeight);
 
         if (regionResult.IsFailure)
@@ -63,33 +66,6 @@ internal sealed class CutoutEndpoint : IApiEndpoint<MapImagesEndpoints>
         var pngResult = FitsImageRenderer.RenderToPng(cutoutPixels, cutoutWidth, cutoutHeight, RenderOptions.Create());
 
         return pngResult.ToApiResult(png => TypedResults.File(png, "image/png"));
-    }
-
-    private static Result<(int X, int Y, int Width, int Height)> ResolvePixelRegion(CutoutRequest request, int imageWidth, int imageHeight)
-    {
-        var x = request.X ?? 0;
-
-        var y = request.Y ?? 0;
-
-        if (x < 0 || x >= imageWidth || y < 0 || y >= imageHeight)
-        {
-            return Error.Validation(
-                "image.cutout.origin_out_of_bounds",
-                $"Origin (x={x}, y={y}) lies outside the source image ({imageWidth}x{imageHeight}).");
-        }
-
-        var width = request.Width ?? imageWidth - x;
-
-        var height = request.Height ?? imageHeight - y;
-
-        if (width <= 0 || height <= 0 || width > imageWidth - x || height > imageHeight - y)
-        {
-            return Error.Validation(
-                "image.cutout.out_of_bounds",
-                $"Requested region (x={x}, y={y}, width={width}, height={height}) lies outside the source image ({imageWidth}x{imageHeight}).");
-        }
-
-        return (x, y, width, height);
     }
 
     private static Result<(int X, int Y, int Width, int Height)> ResolveSkyRegion(

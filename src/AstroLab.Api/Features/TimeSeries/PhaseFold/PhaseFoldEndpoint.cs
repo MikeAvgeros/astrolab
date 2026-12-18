@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.TimeSeries;
 using AstroLab.Infrastructure.Storage;
 
@@ -11,7 +11,10 @@ internal sealed class PhaseFoldEndpoint : IApiEndpoint<MapTimeSeriesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/phase-fold", FoldPhaseAsync)
-            .WithSummary("Folds a light curve around a supplied period and reference epoch, preserving original time.");
+            .WithName("FoldLightCurvePhase")
+            .WithSummary("Folds a light curve around a supplied period and reference epoch, preserving original time.")
+            .Produces<PhaseFoldResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> FoldPhaseAsync(

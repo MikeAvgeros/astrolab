@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.TimeSeries.Detrend;
 
-public sealed record DetrendRequest
+internal sealed record DetrendRequest
 {
     [JsonConstructor]
     private DetrendRequest(string method, double? windowDuration = null)

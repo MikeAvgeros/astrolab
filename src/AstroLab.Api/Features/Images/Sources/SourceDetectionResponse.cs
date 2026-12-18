@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Images.Sources;
 
-public sealed record SourceDetectionResponse
+internal sealed record SourceDetectionResponse
 {
     private SourceDetectionResponse(string fileId, ImmutableList<DetectedSourceDto> sources)
     {

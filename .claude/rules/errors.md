@@ -25,7 +25,9 @@ paths:
   `Program.cs`, and every problem document carries a `traceId` extension.
 - **`Program.cs`** sets `RouteHandlerOptions.ThrowOnBadRequest = true` so missing or invalid parameters behave the
   same in every hosting environment. `RequestValidationExceptionHandler` maps request-bound argument exceptions
-  and `BadHttpRequestException` to 400.
+  and `BadHttpRequestException` to 400 with fixed detail text: at most the parameter name, never the exception
+  message, which can quote what the caller sent. An `Error` message returned through `ToProblem()` is client-facing:
+  keep it free of request values.
 - **`GlobalExceptionHandler`** is the safety net, not a replacement for `Result<T>`: it logs the full exception
   server-side and returns generic `ProblemDetails`, HTTP 500, title `unexpected_error`. Never expose stack traces
   or raw exception messages.

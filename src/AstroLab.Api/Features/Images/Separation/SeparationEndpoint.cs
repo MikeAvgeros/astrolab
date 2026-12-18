@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Astrometry;
 using AstroLab.Infrastructure.Storage;
 
@@ -10,7 +10,10 @@ internal sealed class SeparationEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/astrometry/separation", ComputeSeparationAsync)
-            .WithSummary("Computes the angular separation between two pixel positions via the image's WCS.");
+            .WithName("ComputeImageAngularSeparation")
+            .WithSummary("Computes the angular separation between two pixel positions via the image's WCS.")
+            .Produces<AngularSeparationResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> ComputeSeparationAsync(

@@ -2,7 +2,7 @@ using AstroLab.Core.Photometry;
 
 namespace AstroLab.Api.Features.Measurements.SurfaceBrightness;
 
-public sealed record SurfaceBrightnessRequest
+internal sealed record SurfaceBrightnessRequest
 {
     private SurfaceBrightnessRequest(
         double centerX, double centerY, double apertureRadius, double annulusInnerRadius, double annulusOuterRadius,

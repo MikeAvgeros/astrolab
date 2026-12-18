@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Result;
 using AstroLab.Infrastructure.Storage;
@@ -14,7 +14,10 @@ internal sealed class ContoursEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/contours", GetContoursAsync)
-            .WithSummary("Generates scientific contour geometry from an image's pixel data, at configurable or automatically calculated levels.");
+            .WithName("GetImageContours")
+            .WithSummary("Generates scientific contour geometry from an image's pixel data, at configurable or automatically calculated levels.")
+            .Produces<ContoursResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> GetContoursAsync(

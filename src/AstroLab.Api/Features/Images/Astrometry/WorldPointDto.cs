@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record WorldPointDto
+internal sealed record WorldPointDto
 {
     [JsonConstructor]
     private WorldPointDto(double rightAscension, double declination)

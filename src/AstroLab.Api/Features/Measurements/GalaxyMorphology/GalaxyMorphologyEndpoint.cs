@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Sources;
 using AstroLab.Infrastructure.Storage;
 
@@ -15,7 +15,10 @@ internal sealed class GalaxyMorphologyEndpoint : IApiEndpoint<MapMeasurementsEnd
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/galaxy-morphology", EstimateMorphologyAsync)
-            .WithSummary("Estimates a galaxy's size, ellipticity, and coarse morphological type from the source nearest a pixel position.");
+            .WithName("EstimateGalaxyMorphology")
+            .WithSummary("Estimates a galaxy's size, ellipticity, and coarse morphological type from the source nearest a pixel position.")
+            .Produces<GalaxyMorphologyResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> EstimateMorphologyAsync(

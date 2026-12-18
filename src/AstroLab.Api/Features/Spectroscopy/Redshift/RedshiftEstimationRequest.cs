@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.Spectroscopy.Redshift;
 
-public sealed record RedshiftEstimationRequest
+internal sealed record RedshiftEstimationRequest
 {
     [JsonConstructor]
     private RedshiftEstimationRequest(
@@ -25,11 +25,9 @@ public sealed record RedshiftEstimationRequest
         MinRedshift = minRedshift;
         MaxRedshift = maxRedshift;
     }
-    
-    /// <summary>In the same wavelength unit as <see cref="RestWavelengths"/> (typically the file's native dispersion unit, e.g. Ångström), not nanometers.</summary>
+
     public ImmutableList<double>? ObservedWavelengths { get; }
 
-    /// <summary>In the same wavelength unit as <see cref="ObservedWavelengths"/> (typically the file's native dispersion unit, e.g. Ångström), not nanometers.</summary>
     public ImmutableList<double>? RestWavelengths { get; }
 
     public ImmutableList<double>? ObservedSpectrumWavelengths { get; }
@@ -37,7 +35,7 @@ public sealed record RedshiftEstimationRequest
     public ImmutableList<double>? ObservedFlux { get; }
 
     public ImmutableList<double>? TemplateWavelengths { get; }
-    
+
     public ImmutableList<double>? TemplateFlux { get; }
 
     public double? MinRedshift { get; }
@@ -54,10 +52,4 @@ public sealed record RedshiftEstimationRequest
         double? minRedshift = null,
         double? maxRedshift = null) =>
         new(observedWavelengths, restWavelengths, observedSpectrumWavelengths, observedFlux, templateWavelengths, templateFlux, minRedshift, maxRedshift);
-    
-    public bool HasTemplateInputs =>
-        ObservedSpectrumWavelengths is { Count: > 0 } &&
-        ObservedFlux is { Count: > 0 } &&
-        TemplateWavelengths is { Count: > 0 } &&
-        TemplateFlux is { Count: > 0 };
 }

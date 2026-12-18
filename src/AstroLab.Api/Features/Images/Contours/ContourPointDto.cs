@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Contours;
 
-public sealed record ContourPointDto
+internal sealed record ContourPointDto
 {
     private ContourPointDto(double x, double y)
     {

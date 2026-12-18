@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Align;
 
-public sealed record ImageAlignResponse
+internal sealed record ImageAlignResponse
 {
     private ImageAlignResponse(string fileId, string referenceFileId, double offsetX, double offsetY, double rotationDegrees, double scale)
     {

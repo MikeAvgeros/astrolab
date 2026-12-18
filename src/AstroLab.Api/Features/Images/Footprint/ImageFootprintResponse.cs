@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Images.Footprint;
 
-public sealed record ImageFootprintResponse
+internal sealed record ImageFootprintResponse
 {
     private ImageFootprintResponse(string fileId, ImmutableList<WorldPointDto> corners)
     {

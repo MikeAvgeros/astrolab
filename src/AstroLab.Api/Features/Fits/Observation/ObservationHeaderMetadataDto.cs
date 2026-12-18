@@ -2,7 +2,7 @@ using AstroLab.Core.Fits;
 
 namespace AstroLab.Api.Features.Fits.Observation;
 
-public sealed record ObservationHeaderMetadataDto
+internal sealed record ObservationHeaderMetadataDto
 {
     private ObservationHeaderMetadataDto(
         string? @object, string? dateObs, string? telescope, string? instrument, string? observer,

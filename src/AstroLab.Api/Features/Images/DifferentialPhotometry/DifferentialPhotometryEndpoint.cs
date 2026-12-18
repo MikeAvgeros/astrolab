@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Photometry;
 using AstroLab.Infrastructure.Storage;
@@ -11,7 +11,10 @@ internal sealed class DifferentialPhotometryEndpoint : IApiEndpoint<MapImagesEnd
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/photometry/differential", MeasureDifferentialAsync)
-            .WithSummary("Measures differential photometry between a target and comparison aperture.");
+            .WithName("MeasureImageDifferentialPhotometry")
+            .WithSummary("Measures differential photometry between a target and comparison aperture.")
+            .Produces<DifferentialPhotometryResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> MeasureDifferentialAsync(

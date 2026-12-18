@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Spectroscopy.Lines;
 
-public sealed record SpectralLineDto
+internal sealed record SpectralLineDto
 {
     private SpectralLineDto(double wavelength, double flux, double fwhm, double binPosition, bool isWavelengthCalibrated, bool isEmission)
     {

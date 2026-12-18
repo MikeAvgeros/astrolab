@@ -1,5 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
-using AstroLab.Core.Imaging;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Photometry;
 using AstroLab.Infrastructure.Storage;
 
@@ -11,7 +10,10 @@ internal sealed class PhotometryEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/photometry/aperture", MeasureApertureAsync)
-            .WithSummary("Measures background-subtracted aperture flux at a pixel position in the first image-bearing HDU.");
+            .WithName("MeasureAperturePhotometry")
+            .WithSummary("Measures background-subtracted aperture flux at a pixel position in the first image-bearing HDU.")
+            .Produces<AperturePhotometryResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> MeasureApertureAsync(
@@ -23,6 +25,7 @@ internal sealed class PhotometryEndpoint : IApiEndpoint<MapImagesEndpoints>
         request.Validate();
 
         var datasetResult = await datasetReader.LoadImageAsync(fileId, cancellationToken);
+
         if (datasetResult.IsFailure)
         {
             return datasetResult.Error.ToProblem();
@@ -32,10 +35,11 @@ internal sealed class PhotometryEndpoint : IApiEndpoint<MapImagesEndpoints>
 
         var (width, height) = dataset.Image.Resolve2DDimensions();
 
-        var measurementResult = ApertureEngine.MeasureNetFlux(
+        var measurementResult = AperturePhotometer.Measure(
             dataset.Pixels,
             width,
             height,
+            dataset.Hdu.Header,
             request.CenterX,
             request.CenterY,
             request.ApertureRadius,
@@ -43,41 +47,13 @@ internal sealed class PhotometryEndpoint : IApiEndpoint<MapImagesEndpoints>
             request.AnnulusOuterRadius,
             request.BackgroundMethod);
 
-        if (measurementResult.IsFailure)
-        {
-            return measurementResult.Error.ToProblem();
-        }
-
-        var measurement = measurementResult.Value;
-
-        var statsResult = ImageStatistics.Compute(dataset.Pixels);
-
-        if (statsResult.IsFailure)
-        {
-            return statsResult.Error.ToProblem();
-        }
-
-        var skySigma = ImageStatistics.ComputeSkyBackground(dataset.Pixels, statsResult.Value).SkySigma;
-
-        var uncertaintyResult = PhotometricUncertainty.EstimateFluxUncertainty(
-            measurement, skySigma, PhotometricUncertainty.ReadDetectorGain(dataset.Hdu.Header));
-
-        if (uncertaintyResult.IsFailure)
-        {
-            return uncertaintyResult.Error.ToProblem();
-        }
-
-        var fluxUncertainty = uncertaintyResult.Value;
-
-        var snrResult = PhotometricUncertainty.ComputeSignalToNoiseRatio(measurement.NetFlux, fluxUncertainty);
-
-        return TypedResults.Ok(AperturePhotometryResponse.Create(
+        return measurementResult.ToApiResult(measurement => TypedResults.Ok(AperturePhotometryResponse.Create(
             fileId,
             measurement.RawFlux,
             measurement.ApertureArea,
             measurement.BackgroundPerPixel,
             measurement.NetFlux,
-            fluxUncertainty,
-            snrResult.IsSuccess ? snrResult.Value : null));
+            measurement.FluxUncertainty,
+            measurement.SignalToNoiseRatio)));
     }
 }

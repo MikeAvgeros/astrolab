@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace AstroLab.Api.Features.TimeSeries.Compare;
 
-public sealed record LightCurveCompareRequest
+internal sealed record LightCurveCompareRequest
 {
     [JsonConstructor]
     private LightCurveCompareRequest(ImmutableList<string> comparisonFileIds)

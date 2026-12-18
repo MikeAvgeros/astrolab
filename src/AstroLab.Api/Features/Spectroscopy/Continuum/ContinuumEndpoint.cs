@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
@@ -11,7 +11,10 @@ internal sealed class ContinuumEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/continuum", FitContinuumAsync)
-            .WithSummary("Fits a polynomial continuum model to a one-dimensional spectrum without mutating the original spectrum.");
+            .WithName("FitSpectrumContinuum")
+            .WithSummary("Fits a polynomial continuum model to a one-dimensional spectrum without mutating the original spectrum.")
+            .Produces<ContinuumResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> FitContinuumAsync(string fileId, ContinuumRequest request, FitsDatasetReader datasetReader, CancellationToken cancellationToken)

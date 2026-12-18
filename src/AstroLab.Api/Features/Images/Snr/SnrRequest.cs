@@ -3,7 +3,7 @@ using AstroLab.Core.Photometry;
 
 namespace AstroLab.Api.Features.Images.Snr;
 
-public sealed record SnrRequest
+internal sealed record SnrRequest
 {
     [JsonConstructor]
     private SnrRequest(

@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Spectroscopy;
 using AstroLab.Infrastructure.Storage;
 
@@ -10,7 +10,10 @@ internal sealed class LineFitEndpoint : IApiEndpoint<MapSpectroscopyEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("/{fileId}/lines/fit", FitLineAsync)
-            .WithSummary("Fits a Gaussian line profile (centre, amplitude, FWHM, integrated flux) over a supplied wavelength region.");
+            .WithName("FitSpectralLine")
+            .WithSummary("Fits a Gaussian line profile (centre, amplitude, FWHM, integrated flux) over a supplied wavelength region.")
+            .Produces<LineFitResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> FitLineAsync(string fileId, LineFitRequest request, FitsDatasetReader datasetReader, CancellationToken cancellationToken)

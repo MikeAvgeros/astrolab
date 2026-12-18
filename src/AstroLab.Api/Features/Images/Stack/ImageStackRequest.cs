@@ -4,7 +4,7 @@ using AstroLab.Core.Imaging;
 
 namespace AstroLab.Api.Features.Images.Stack;
 
-public sealed record ImageStackRequest
+internal sealed record ImageStackRequest
 {
     private const int MinimumFileCount = 2;
     

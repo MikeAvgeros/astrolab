@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Astrometry;
 
-public sealed record PixelToWorldRequest
+internal sealed record PixelToWorldRequest
 {
     private PixelToWorldRequest(double pixelX, double pixelY)
     {

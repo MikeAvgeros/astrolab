@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Sources;
 using AstroLab.Infrastructure.Storage;
 
@@ -11,7 +11,10 @@ internal sealed class SegmentationEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/segmentation", SegmentImageAsync)
-            .WithSummary("Segments a staged image into per-source pixel regions using a 2D background model.");
+            .WithName("SegmentImage")
+            .WithSummary("Segments a staged image into per-source pixel regions using a 2D background model.")
+            .Produces<SegmentationResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> SegmentImageAsync(

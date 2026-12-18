@@ -5,42 +5,40 @@ using Microsoft.AspNetCore.Diagnostics;
 namespace AstroLab.Api.ExceptionHandlers;
 
 /// <summary>
-/// Maps request-boundary binding/validation failures to HTTP 400. This covers
-/// <see cref="ArgumentException"/> thrown while binding or validating request input — by ASP.NET
-/// Core's own model binding, or by the API layer's request DTOs (<c>Create</c>/<c>Validate</c>) — and
-/// <see cref="BadHttpRequestException"/> (thrown by minimal API parameter binding for a missing
-/// required parameter — but only when <c>RouteHandlerOptions.ThrowOnBadRequest</c> is <c>true</c>,
-/// which <c>Program.cs</c> sets explicitly so this failure mode is handled consistently regardless of
-/// hosting environment, rather than depending on that option's environment-conditional default).
+/// Maps request-boundary failures to 400: an <see cref="ArgumentException"/> raised by binding or by the
+/// request DTOs, and a <see cref="BadHttpRequestException"/> (which needs <c>ThrowOnBadRequest</c>, set in
+/// <c>Program.cs</c>). An <see cref="ArgumentException"/> raised below the API layer is a bug, not a client
+/// error, and is left to <see cref="GlobalExceptionHandler"/>.
 /// <para>
-/// An <see cref="ArgumentException"/> raised below the API layer — a programmer-misuse guard in Core
-/// or Infrastructure, or System.Text.Json refusing to write a non-finite number into the
-/// response — is not a client error, so it is left to <see cref="GlobalExceptionHandler"/> (generic
-/// 500, raw message not exposed) rather than being reported as the client's fault with an internal
-/// message.
+/// The response text is fixed. An exception message can quote what the caller sent, so at most the
+/// parameter name is returned.
 /// </para>
 /// </summary>
 internal sealed class RequestValidationExceptionHandler : IExceptionHandler
 {
     private const string InvalidRequestCode = "invalid_request";
+    private const string InvalidRequestDetail = "The request is invalid.";
+    private const string UnreadableRequestDetail = "The request could not be read.";
     private const string AstroLabAssemblyPrefix = "AstroLab.";
 
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        var (message, statusCode) = exception switch
+        var (detail, statusCode) = exception switch
         {
+            ArgumentException { ParamName: { Length: > 0 } parameterName } argumentException when IsRequestBoundaryFailure(argumentException) =>
+                ($"The value of '{parameterName}' is invalid.", StatusCodes.Status400BadRequest),
             ArgumentException argumentException when IsRequestBoundaryFailure(argumentException) =>
-                (argumentException.Message, StatusCodes.Status400BadRequest),
-            BadHttpRequestException badHttpRequestException => (badHttpRequestException.Message, badHttpRequestException.StatusCode),
-            _ => ((string?)null, 0),
+                (InvalidRequestDetail, StatusCodes.Status400BadRequest),
+            BadHttpRequestException badHttpRequestException => (UnreadableRequestDetail, badHttpRequestException.StatusCode),
+            _ => ((string?)null, 0)
         };
 
-        if (message is null)
+        if (detail is null)
         {
             return false;
         }
 
-        await TypedResults.Problem(title: InvalidRequestCode, detail: message, statusCode: statusCode)
+        await TypedResults.Problem(title: InvalidRequestCode, detail: detail, statusCode: statusCode)
             .ExecuteAsync(httpContext);
 
         return true;

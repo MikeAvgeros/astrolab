@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.Images.MultiPhotometry;
 
-public sealed record MultiAperturePhotometryResponse
+internal sealed record MultiAperturePhotometryResponse
 {
     private MultiAperturePhotometryResponse(string fileId, ImmutableList<SourcePhotometryDto> sources)
     {

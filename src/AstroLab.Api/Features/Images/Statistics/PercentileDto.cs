@@ -1,6 +1,6 @@
 namespace AstroLab.Api.Features.Images.Statistics;
 
-public sealed record PercentileDto
+internal sealed record PercentileDto
 {
     private PercentileDto(double percentile, double value)
     {

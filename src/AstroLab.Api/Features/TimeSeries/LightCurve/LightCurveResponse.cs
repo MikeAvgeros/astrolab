@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.TimeSeries.LightCurve;
 
-public sealed record LightCurveResponse
+internal sealed record LightCurveResponse
 {
     private LightCurveResponse(string fileId, ImmutableList<double> time, ImmutableList<double> flux)
     {

@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Imaging;
 using AstroLab.Infrastructure.Storage;
 
@@ -10,7 +10,10 @@ internal sealed class BackgroundEndpoint : IApiEndpoint<MapImagesEndpoints>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/background", ModelBackgroundAsync)
-            .WithSummary("Models the 2D sky background of a staged image on a mesh.");
+            .WithName("ModelImageBackground")
+            .WithSummary("Models the 2D sky background of a staged image on a mesh.")
+            .Produces<BackgroundModelResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> ModelBackgroundAsync(

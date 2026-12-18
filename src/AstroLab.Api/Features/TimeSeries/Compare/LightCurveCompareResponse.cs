@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace AstroLab.Api.Features.TimeSeries.Compare;
 
-public sealed record LightCurveCompareResponse
+internal sealed record LightCurveCompareResponse
 {
     private LightCurveCompareResponse(string fileId, ImmutableList<LightCurveComparisonEntry> comparisons)
     {

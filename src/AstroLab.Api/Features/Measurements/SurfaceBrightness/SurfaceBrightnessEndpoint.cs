@@ -1,4 +1,4 @@
-using AstroLab.Api.Features.Infrastructure;
+using AstroLab.Api.Features.Registration;
 using AstroLab.Core.Astrometry;
 using AstroLab.Core.Imaging;
 using AstroLab.Core.Photometry;
@@ -17,7 +17,10 @@ internal sealed class SurfaceBrightnessEndpoint : IApiEndpoint<MapMeasurementsEn
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/{fileId}/surface-brightness", MeasureSurfaceBrightnessAsync)
-            .WithSummary("Measures surface brightness within an aperture on a staged image.");
+            .WithName("MeasureSurfaceBrightness")
+            .WithSummary("Measures surface brightness within an aperture on a staged image.")
+            .Produces<SurfaceBrightnessResponse>()
+            .ProducesApiProblems(StatusCodes.Status400BadRequest, StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> MeasureSurfaceBrightnessAsync(
